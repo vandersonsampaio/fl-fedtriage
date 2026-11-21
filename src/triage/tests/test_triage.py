@@ -362,3 +362,45 @@ class TestAdaptive:
         assert parse_adaptive("evade_sign") == ("evade", "sign") and parse_adaptive("sign_flipping") is None
         with pytest.raises(ValueError):
             AdaptiveTriageLearner(n_rounds=1, n_classes=2, rule=TriageRule([SERVER_COSINE]), adaptive="nope")
+
+    @pytest.mark.parametrize("base", ["agr", "agrsign", "agruv"])
+    def test_agr_directions_share_the_norm_of_the_std_direction(self, base):
+        from src.triage.adaptive import GAMMAS, AdaptiveTriageLearner
+
+        rng = np.random.default_rng(0)
+        honest = [rng.normal(size=12) + 1.0 for _ in range(10)]
+        learner = AdaptiveTriageLearner(n_rounds=1, n_classes=2, rule=TriageRule([SERVER_COSINE]),
+                                        byzantine_ids=[0, 1], adaptive=f"evade_{base}")
+        grid = learner._grid(honest, {0: None, 1: None})
+        ref = honest[2:]
+        mu, std = np.mean(ref, axis=0), np.std(ref, axis=0)
+        assert [g for g, _ in grid] == GAMMAS
+        step = grid[-2][1][0] - mu  # gamma = 0.125
+        assert np.linalg.norm(step) == pytest.approx(0.125 * np.linalg.norm(std))
+        assert np.allclose(grid[-1][1][0], mu)  # gamma = 0 sends the honest mean
+
+    def _run_rule(self, rule, adaptive):
+        from scripts.triage_grid import build_rule_learner
+        from src.triage.adaptive import make_adaptive_rule_learner
+
+        participants = make_synthetic_participants(n_clients=10, n_train=60)
+        learner = make_adaptive_rule_learner(build_rule_learner())(
+            n_rounds=3, n_classes=2, seed=1, byzantine_ids=[0, 1], rule=rule, adaptive=adaptive)
+        learner.train(participants, root_data={"X": participants[2].X_train[:20],
+                                               "y": participants[2].y_train[:20]}, verbose=False)
+        return learner
+
+    def test_rule_attacker_maximizes_the_deviation_of_the_mean(self):
+        a = self._run_rule("fedavg", "evade_agr")
+        assert [c["lam"] for c in a.crafted] == [32.0] * 3
+
+    @pytest.mark.parametrize("rule", ["median", "krum", "fltrust", "flame"])
+    def test_rule_attacker_runs_on_each_rule(self, rule):
+        from src.triage.adaptive import GAMMAS
+
+        a = self._run_rule(rule, "evade_agruv")
+        assert len(a.crafted) == 3 and all(c["lam"] in GAMMAS for c in a.crafted)
+
+    def test_rule_attacker_rejects_triage_only_modes(self):
+        with pytest.raises(ValueError):
+            self._run_rule("median", "srmimic_agr")

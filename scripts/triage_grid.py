@@ -56,7 +56,7 @@ ALPHAS = [0.5, 0.1, 0.05]
 ATTACKS = ["fltrust_aligned", "trim_attack", "krum_collusion", "low_mag_backdoor",
            "sign_flipping", "gaussian_noise", "label_flipping"]
 EXTRA_ATTACKS = ["backdoor_trigger"]
-from src.triage.adaptive import ADAPTIVE_ATTACKS  # noqa: E402  (block C; TRIAGE systems only)
+from src.triage.adaptive import ADAPTIVE_ATTACKS  # noqa: E402  (block C; TRIAGE systems and rules)
 EXCLUDED = {(0.1, "fltrust_aligned"), (0.05, "fltrust_aligned")}
 BYZ = [0, 1]
 ROOT_SIZE = 100
@@ -357,8 +357,12 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     pretrain = 0.0
     if system in LEARNED:
         learner, pretrain = build_learned(system, participants, attack, seed, rounds, dataset, common)
-    elif attack in ADAPTIVE_ATTACKS and system not in CONFIGS:
-        raise ValueError(f"adaptive attacks are implemented only for the TRIAGE systems, not {system!r}")
+    elif attack in ADAPTIVE_ATTACKS and system not in CONFIGS and system not in RULES:
+        raise ValueError(f"adaptive attacks are implemented for the TRIAGE systems and the rules, not {system!r}")
+    elif system in RULES and attack in ADAPTIVE_ATTACKS:
+        from src.triage.adaptive import make_adaptive_rule_learner
+        learner = make_adaptive_rule_learner(build_rule_learner())(
+            adaptive=attack, byzantine_ids=BYZ, rule=RULE_STRATEGY.get(system, system), **common)
     elif system in RULES:
         learner = build_rule_learner()(attack_type=attack, byzantine_ids=BYZ, rule=RULE_STRATEGY.get(system, system),
                                        **common)
