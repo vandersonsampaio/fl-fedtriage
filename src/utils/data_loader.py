@@ -126,7 +126,7 @@ def generate_detection_dataset(
         learner = RecordingFederatedLearner(
             n_rounds=n_rounds,
             aggregation=aggregation,
-            n_classes=n_classes,
+            n_classes=n_classes, n_classes_data=n_classes or 10,
             attack_type=attack_type,
             byzantine_ids=byzantine_ids,
             seed=seed,
@@ -176,7 +176,7 @@ def generate_selector_experiences(
     byzantine_ids = list(range(n_byz))
 
     baseline_learner = AttackedFederatedLearner(
-        n_rounds=n_rounds, aggregation="fedavg", n_classes=n_classes,
+        n_rounds=n_rounds, aggregation="fedavg", n_classes=n_classes, n_classes_data=n_classes or 10,
         attack_type="none", byzantine_ids=byzantine_ids, seed=seed,
     )
     baseline_start = time.perf_counter()
@@ -191,7 +191,7 @@ def generate_selector_experiences(
         state = RLDefenseSelector.build_state(attack_idx, 1.0, baseline_acc, baseline_fairness, baseline_latency)
         for action_idx, action in enumerate(actions):
             learner = AttackedFederatedLearner(
-                n_rounds=n_rounds, aggregation=action, n_classes=n_classes,
+                n_rounds=n_rounds, aggregation=action, n_classes=n_classes, n_classes_data=n_classes or 10,
                 attack_type=attack_type, byzantine_ids=byzantine_ids, seed=seed,
             )
             ep_start = time.perf_counter()
@@ -227,7 +227,7 @@ def generate_rotating_selector_experiences(
     byzantine_ids = list(range(n_byz))
 
     baseline_learner = AttackedFederatedLearner(
-        n_rounds=n_rounds, aggregation="fedavg", n_classes=n_classes,
+        n_rounds=n_rounds, aggregation="fedavg", n_classes=n_classes, n_classes_data=n_classes or 10,
         attack_type="none", byzantine_ids=byzantine_ids, seed=seed,
     )
     baseline_start = time.perf_counter()
@@ -239,7 +239,7 @@ def generate_rotating_selector_experiences(
     experiences: List[Tuple[np.ndarray, int, float, np.ndarray]] = []
     for action_idx, action in enumerate(actions):
         learner = RotatingAttackedFederatedLearner(
-            n_rounds=n_rounds, strategy=action, n_classes=n_classes,
+            n_rounds=n_rounds, strategy=action, n_classes=n_classes, n_classes_data=n_classes or 10,
             attack_sequence=attack_sequence, byzantine_ids=byzantine_ids, seed=seed,
         )
         ep_start = time.perf_counter()
