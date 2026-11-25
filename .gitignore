@@ -250,3 +250,12 @@ plans/
 # Grid launcher logs and job scripts
 results/*/logs/
 results/*/logs_*/
+
+# Resumable grids: checkpoints and control files
+results/*/ckpt/
+results/*/*/ckpt/
+results/*/*/STOP
+results/*/*/.lock
+results/*/*/logs/
+results/*/STOP
+results/*/.lock

@@ -46,10 +46,10 @@ The three `agr` directions are the three perturbations of that paper; rescaling 
 ## 6. Development grid and cost
 
 - **Grid:** α ∈ {0.5, 0.1, 0.05}, seeds 115–119, both datasets, full horizons (BloodMNIST 300, MNIST 150), step parity.
-  - TRIAGE (`tri_all`, `cos_bin`): `evade_agr`, `evade_agrsign`, `evade_agruv`, `creep_agr`, `evade_label`, and the non-adaptive `sign_flipping` and `label_flipping`: 7 attacks, 210 jobs.
-  - Rules (8 systems): the same without `creep_agr`: 6 attacks, 720 jobs.
-  - 930 jobs. `srmimic_agr`, `cosmimic_agr` and `onoff_agr` only descriptively, on one α.
-- **Cost (PC, 16 processes; from 15-round smokes under heavier load, to be checked with a one-cell pilot):** `tri_all` under an adaptive attack ~13–16 s per round, against ~6 s non-adaptive; `cos_bin` and the rules ~2–3 s per round, adaptive or not. About 20–25 h in total, two thirds of it `tri_all`.
+  - TRIAGE (`tri_all`, `cos_bin`): `evade_agr`, `evade_agrsign`, `evade_agruv`, `creep_agr`, `evade_label`, and the non-adaptive `sign_flipping` and `label_flipping`: 7 attacks, 420 jobs.
+  - Rules (8 systems): the same without `creep_agr`: 6 attacks, 1,440 jobs.
+  - 1,860 jobs, plus 60 descriptive jobs (`srmimic_agr`, `cosmimic_agr`, `onoff_agr` for `tri_all` and `cos_bin` at α = 0.1). Job list: `dev/jobs.txt`.
+- **Cost (PC, 16 processes; from 15-round smokes under heavier load, to be checked with a one-cell pilot):** `tri_all` under an adaptive attack ~13–16 s per round, against ~6 s non-adaptive; `cos_bin` and the rules ~2–3 s per round, adaptive or not. Rough total, 20 processes: about a day; `tri_all` under adaptive attacks is the long tail.
 
 ## 7. Development smoke (MNIST, α = 0.1, seed 115, 15 rounds; final accuracy)
 

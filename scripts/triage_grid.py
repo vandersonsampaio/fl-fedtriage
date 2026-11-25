@@ -51,6 +51,10 @@ from src.triage.signals import (
 DATASETS = {
     "mnist": dict(n_classes=10, input_shape=(28, 28, 1)),
     "bloodmnist": dict(n_classes=8, input_shape=(28, 28, 3)),
+    # E1 option 1: frozen ImageNet ResNet-18 features (scripts/extract_backbone_features.py);
+    # logistic model only, the federated model is the linear head.
+    "bloodmnist_r18": dict(n_classes=8, input_shape=(512,)),
+    "cifar10_r18": dict(n_classes=10, input_shape=(512,)),
 }
 ALPHAS = [0.5, 0.1, 0.05]
 ATTACKS = ["fltrust_aligned", "trim_attack", "krum_collusion", "low_mag_backdoor",
@@ -208,6 +212,65 @@ def instrument_server_time(learner) -> List[float]:
 
     learner._run_round = timed
     return out
+
+
+CKPT_EVERY_SEC = float(os.environ.get("TRIAGE_CKPT_EVERY_SEC", "120"))
+
+
+def add_checkpointing(learner, ckpt: str, server_sec: List[float]) -> dict:
+    """Saves the learner's state to `ckpt` at the start of a round, at most every CKPT_EVERY_SEC
+    seconds, and resumes from it: the rounds already done are replayed from the saved results (no
+    computation, no `_after_round`), then the saved state (instance attributes, the numpy and
+    Python RNG states, the server times) is restored before the next round runs, so a resumed run
+    gives the same trajectory as an uninterrupted one. Wraps instance attributes only; uses no
+    randomness. Returns a dict with the round resumed from (`resumed_from`, 0 if none)."""
+    import pickle
+    import random
+    import types
+
+    info = {"resumed_from": 0}
+    saved = None
+    if os.path.exists(ckpt):
+        with open(ckpt, "rb") as fh:
+            saved = pickle.load(fh)
+        info["resumed_from"] = saved["round"]
+    run, after = learner._run_round, learner._after_round
+    last = {"t": time.time()}
+
+    def state():
+        return {k: v for k, v in learner.__dict__.items()
+                if not isinstance(v, (types.FunctionType, types.MethodType))}
+
+    def wrapped(round_num, participants, root_data):
+        if saved is not None and round_num <= saved["round"]:
+            return saved["state"]["history"][round_num - 1]
+        if saved is not None and round_num == saved["round"] + 1 and not info.get("restored"):
+            learner.__dict__.update(saved["state"])
+            np.random.set_state(saved["np"])
+            random.setstate(saved["py"])
+            server_sec[:] = saved["server_sec"]
+            info["restored"] = True
+        if round_num > 1 and time.time() - last["t"] >= CKPT_EVERY_SEC:
+            blob = {"round": round_num - 1, "state": state(), "np": np.random.get_state(),
+                    "py": random.getstate(), "server_sec": list(server_sec)}
+            os.makedirs(os.path.dirname(ckpt), exist_ok=True)
+            with open(ckpt + ".tmp", "wb") as fh:
+                pickle.dump(blob, fh, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(ckpt + ".tmp", ckpt)
+            last["t"] = time.time()
+            stop = os.environ.get("TRIAGE_CKPT_STOP_AFTER")  # test hook: exit right after saving
+            if stop and round_num - 1 >= int(stop):
+                raise SystemExit(75)
+        return run(round_num, participants, root_data)
+
+    def after_wrapped(result, participants):
+        if saved is not None and result.round_num <= saved["round"]:
+            return None
+        return after(result, participants)
+
+    learner._run_round = wrapped
+    learner._after_round = after_wrapped
+    return info
 
 
 def _patch_auto_updates(al):
@@ -389,6 +452,8 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     else:
         raise ValueError(f"unknown system {system!r}")
     server_sec = instrument_server_time(learner)
+    ckpt = os.path.join(out, "ckpt", os.path.relpath(path, out) + ".pkl")
+    ck = add_checkpointing(learner, ckpt, server_sec)
     trained_on = [p for i, p in enumerate(participants) if i not in BYZ] if system == "oracle_fedavg8" else participants
     history = learner.train(trained_on, root_data=root, verbose=False)
     accs = [h.global_accuracy for h in history]
@@ -397,6 +462,8 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
                        "attack_type": attack, "seed": seed, "round": np.arange(1, len(accs) + 1),
                        "accuracy": accs, "sec": sec, "server_steps": server_steps,
                        "server_sec": server_sec, "pretrain_sec": pretrain})
+    if ck["resumed_from"]:
+        df["resumed_from"] = ck["resumed_from"]  # `sec` then counts only the time after the resume
     if getattr(learner, "crafted", None):
         df["adaptive_lam"] = [c["lam"] for c in learner.crafted] if len(learner.crafted) == len(df) else np.nan
         df["adaptive_kappa"] = [c["kappa"] for c in learner.crafted] if len(learner.crafted) == len(df) else np.nan
@@ -407,6 +474,8 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     if log and getattr(learner, "log", None):
         pd.DataFrame(learner.log).to_csv(path.replace(".csv", ".log.csv.gz"), index=False)
     os.replace(tmp, path)
+    if os.path.exists(ckpt):
+        os.remove(ckpt)
     print(f"{dataset} {system} α={alpha} {attack} seed={seed}: acc={accs[-1]:.4f}"
           + (f" asr={df.asr.iloc[-1]:.4f}" if "asr" in df else "") + f" ({sec:.0f}s)", flush=True)
     return path
