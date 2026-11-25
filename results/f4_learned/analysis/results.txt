@@ -1,0 +1,35 @@
+Best learned defense (highest overall mean at the primary horizon): bloodmnist fedstrategist, mnist adaaggrl
+L1 (BloodMNIST, H=250): tri_all - fedstrategist = +5.66 p.p. [+4.50; +6.81], 10/10 seeds, one-sided Wilcoxon p = 0.0010 -> HOLDS
+L2 (MNIST, H=150): tri_all - adaaggrl = +3.23 p.p., CI90 [+2.28; +4.18], non-inferiority (> -1) one-sided t p = 0.0000, TOST p = 0.9990 -> HOLDS
+L3-L8 (BloodMNIST, H=250, one-sided Wilcoxon, Holm over the six):
+  L3 tri_all - gradf: +6.21 [+5.23; +7.18], 10/10, p = 0.0010, Holm p = 0.0059 -> holds
+  L4 tri_all - fedstrategist: +5.66 [+4.50; +6.81], 10/10, p = 0.0010, Holm p = 0.0059 -> holds
+  L5 tri_all - adaaggrl: +6.95 [+4.35; +9.55], 9/10, p = 0.0020, Holm p = 0.0059 -> holds
+  L6 tri_all - tars: +7.19 [+6.15; +8.23], 10/10, p = 0.0010, Holm p = 0.0059 -> holds
+  L7 tri_all - adabfl: +15.33 [+14.19; +16.48], 10/10, p = 0.0010, Holm p = 0.0059 -> holds
+  L8 tri_all - fltrust: +9.96 [+6.86; +13.06], 10/10, p = 0.0010, Holm p = 0.0059 -> holds
+R1 against the learned defenses: HOLDS (L1 and L2)
+Descriptive:
+  bloodmnist H=150: best learned (fedstrategist) - fltrust = +5.26 [+1.67; +8.86]
+  bloodmnist H=150: tri_all - fedstrategist = +6.27, tri_all - fltrust = +11.53
+  bloodmnist H=150: per cell against fedstrategist: 11 wins, 7 ties, 1 losses
+  bloodmnist H=250: best learned (fedstrategist) - fltrust = +4.31 [+1.40; +7.21]
+  bloodmnist H=250: per cell against fedstrategist: 9 wins, 8 ties, 2 losses
+  bloodmnist H=300: best learned (fedstrategist) - fltrust = +4.88 [+0.87; +8.89]
+  bloodmnist H=300: tri_all - fedstrategist = +4.56, tri_all - fltrust = +9.44
+  bloodmnist H=300: per cell against fedstrategist: 9 wins, 7 ties, 3 losses
+  mnist H=150: best learned (adaaggrl) - fltrust = -0.28 [-2.17; +1.61]
+  mnist H=150: tri_all - fltrust = +2.95, CI90 [+1.57; +4.33]
+  mnist H=150: per cell against adaaggrl: 11 wins, 7 ties, 1 losses
+Cost (server seconds per round, median over rounds 6-30, isolated runs):
+  bloodmnist: tri_all 1.956, cos_bin 0.039, sr_bin 1.937, cosserver_only 0.039, fltrust 0.039, fedavg 0.039, flame 0.041, gradf 0.189, fedstrategist 0.064, adaaggrl 2.432, tars 0.042, adabfl 0.009, random 0.053
+  C1 bloodmnist: adaaggrl - tri_all median +0.479 s, one-sided Wilcoxon over 6 pairs p = 0.0156 -> faster
+  C2 bloodmnist: tri_all / fltrust = 50.1x (CI95 46.3 to 54.3), geometric mean over 6 pairs
+  C2 bloodmnist: tri_all / flame = 48.0x (CI95 44.9 to 51.3), geometric mean over 6 pairs
+  pretraining bloodmnist: fedstrategist 68 s, gradf 69 s
+  mnist: tri_all 1.878, cos_bin 0.083, sr_bin 1.809, cosserver_only 0.084, fltrust 0.083, fedavg 0.084, flame 0.085, gradf 0.217, fedstrategist 0.107, adaaggrl 2.291, tars 0.086, adabfl 0.009, random 0.093
+  C1 mnist: adaaggrl - tri_all median +0.408 s, one-sided Wilcoxon over 6 pairs p = 0.0156 -> faster
+  C2 mnist: tri_all / fltrust = 22.6x (CI95 21.7 to 23.6), geometric mean over 6 pairs
+  C2 mnist: tri_all / flame = 22.2x (CI95 21.1 to 23.3), geometric mean over 6 pairs
+  pretraining mnist: fedstrategist 117 s, gradf 116 s
+R4 (C1 on both datasets): HOLDS

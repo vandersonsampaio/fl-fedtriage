@@ -8,6 +8,8 @@ TRIAGE is a research project on **Byzantine-robust aggregation for Federated Lea
 
 > **Status:** confirmed on unused seeds. On seeds 62–71, under the frozen preregistration, `tri_all` beats the best single signal (+3.4 p.p.), FLTrust (+2.7) and FLAME (+6.9) on BloodMNIST, all significant after Holm, and is not inferior to the best single signal on MNIST (+0.9). See [`results/f3_confirmation/RESULT.md`](results/f3_confirmation/RESULT.md) (TRIAGE is the thesis' GRADF-v2).
 >
+> **Against learned defenses (F4, seeds 62–71, frozen preregistration, server step parity on every system):** `tri_all` beats the best learned defense (FedStrategist) by +5.66 p.p. on BloodMNIST (10/10 seeds) and is not inferior to it on MNIST (AdaAggRL, +3.23); it also beats each of GRADF, FedStrategist, AdaAggRL, TARS and AdaBFL, and FLTrust under parity (+9.96), all significant after Holm. Its server time per round is lower than AdaAggRL's on both datasets, but about 50× FLTrust's on BloodMNIST and 23× on MNIST, almost all of it from the inversion score ([`results/f4_learned/RESULT.md`](results/f4_learned/RESULT.md)).
+>
 > **Mechanism (descriptive, development seeds):** the gain comes from excluding fewer honest clients, not from catching more attackers. By the rule fixed before the runs, the claim is "agreement as protection against false positives" ([`results/inclusion_mechanism/RESULT.md`](results/inclusion_mechanism/RESULT.md)). **Late collapse (D1, 500 rounds):** only one cell breaks, sign flipping at α = 0.05 (−25 p.p. on 5/5 seeds); by the frozen rule it is not attributed to the AND rule, and `tri_all` keeps +2.3 p.p. over `cos_bin` at round 500 ([`results/horizon500/RESULT.md`](results/horizon500/RESULT.md)). **D2 (exploratory):** capping only included norms above 3 × their median removes that collapse (drop 1–2 p.p. instead of 25, 5/5 seeds) at no measurable cost (+0.64 p.p. on BloodMNIST at H = 250, +0.48 on MNIST) ([`results/tri_all_sc/RESULT.md`](results/tri_all_sc/RESULT.md)).
 
 - [Background: what the fl-gradf audit established](#background-what-the-fl-gradf-audit-established)
@@ -53,6 +55,19 @@ Same setting as below, on seeds 62–71, which were never used in development. T
 With a 20-sample root, `tri_all` still beats the best single signal on that root (+5.73), FLTrust (+2.07) and FLAME (+4.57) on BloodMNIST, all significant after Holm. The limitations below were seen again on the confirmation seeds.
 
 **Caveat on FLTrust.** The confirmation used FLTrust with the server update trained by epochs, not with the clients' number of steps. A screen on seeds 72–76 reran FLTrust with step parity ([`results/fltrust_parity/RESULT.md`](results/fltrust_parity/RESULT.md)). By its frozen rule, the claims against FLTrust are not at risk on BloodMNIST at either root. The screen is one-sided, though: `tri_all` and the cosine signals also read the server update's direction. Measured under parity on seeds 72–76 at root 100 ([`results/tri_all_step_parity/RESULT.md`](results/tri_all_step_parity/RESULT.md)), neither side is at risk by the plan's rule: `tri_all` barely moves (−0.02 p.p. on BloodMNIST at H = 250), the cosine-only systems lose about 1.6 p.p., and `tri_all`'s margin over the best single signal goes from +2.76 to +4.31 p.p. (CI95 +2.64 to +5.98); on MNIST, `tri_all@par` − `cos_bin@par` = +1.41 (CI90 +0.38 to +2.45). At root 20 ([`results/tri_all_root20/RESULT.md`](results/tri_all_root20/RESULT.md)), neither side is at risk either: `tri_all@par` − best single signal under parity = +6.72 p.p. on BloodMNIST at H = 250 (CI95 +2.47 to +10.97; native +7.31), and `tri_all@par` − `cos_bin@par` = +3.97 on MNIST (CI90 +2.77 to +5.16); parity moves `tri_all` by less than 0.4 p.p. at either root. Both plans were written before their runs.
+
+**Learned defenses (F4).** On the same seeds, in a separate frozen grid run on one machine, with server step parity for every system and `tri_all` rerun under parity ([`PREREGISTRATION.md`](results/f4_learned/PREREGISTRATION.md), [`RESULT.md`](results/f4_learned/RESULT.md)). Pretraining of GRADF and FedStrategist knows the attack of the cell, an advantage given to the baselines; a pretraining bug on BloodMNIST label flipping was fixed and the 60 affected jobs rerun before any accuracy was read (Addendum 1).
+
+| `tri_all@par` against | BloodMNIST, H = 250 | MNIST, H = 150 |
+|---|---:|---:|
+| best learned defense | **+5.66** vs FedStrategist (10/10, p = 0.001) | +3.23 vs AdaAggRL, non-inferior at a 1 p.p. margin |
+| GRADF | **+6.21** (10/10) | — |
+| AdaAggRL | **+6.95** (9/10) | — |
+| TARS | **+7.19** (10/10) | — |
+| AdaBFL | **+15.33** (10/10) | — |
+| FLTrust (parity) | **+9.96** (10/10) | +2.95 (descriptive) |
+
+The BloodMNIST comparisons with GRADF, AdaAggRL, TARS, AdaBFL and FLTrust form one Holm family (p<sub>Holm</sub> = 0.006 for each). FedStrategist itself beats FLTrust on BloodMNIST (+4.31, CI95 +1.40 to +7.21), so a learned defense does beat the strongest fixed rule there, and `tri_all` beats both; on MNIST, AdaAggRL and FLTrust do not differ. Per cell, `tri_all` loses to FedStrategist on `fltrust_aligned` at α = 0.5 at every horizon and on sign flipping at α = 0.05 at H = 300 (the late collapse below). Server cost per round (isolated, one thread): `tri_all` 1.96 s on BloodMNIST and 1.88 s on MNIST, against 2.43 and 2.29 s for AdaAggRL (faster on both, p = 0.016 each) and 0.04 and 0.08 s for FLTrust.
 
 ---
 
