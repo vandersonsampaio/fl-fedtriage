@@ -1,0 +1,96 @@
+# Step parity, root 100: descriptive items (seeds 72-76)
+
+## 1. Inclusion rates over all rounds and cells (FN = Byzantine included, FP = honest excluded)
+
+| dataset | system | FN native | FN parity | FP native | FP parity |
+|---|---|---|---|---|---|
+| bloodmnist | tri_all | 0.534 | 0.453 | 0.072 | 0.068 |
+| bloodmnist | cos_bin | 0.262 | 0.220 | 0.438 | 0.422 |
+| bloodmnist | cosserver_only | 0.255 | 0.215 | 0.429 | 0.413 |
+| mnist | tri_all | 0.472 | 0.445 | 0.092 | 0.074 |
+| mnist | cos_bin | 0.273 | 0.232 | 0.425 | 0.422 |
+| mnist | cosserver_only | 0.274 | 0.231 | 0.408 | 0.408 |
+
+By alpha:
+
+                                    fn            fp       
+mode                            native parity native parity
+dataset    system         alpha                            
+bloodmnist cos_bin        0.05   0.254  0.184  0.409  0.403
+                          0.10   0.185  0.129  0.428  0.362
+                          0.50   0.335  0.328  0.470  0.489
+           cosserver_only 0.05   0.248  0.182  0.403  0.402
+                          0.10   0.176  0.127  0.417  0.351
+                          0.50   0.328  0.319  0.463  0.476
+           tri_all        0.05   0.589  0.532  0.045  0.038
+                          0.10   0.389  0.306  0.064  0.051
+                          0.50   0.611  0.511  0.103  0.107
+mnist      cos_bin        0.05   0.263  0.242  0.406  0.360
+                          0.10   0.175  0.149  0.412  0.385
+                          0.50   0.365  0.295  0.453  0.508
+           cosserver_only 0.05   0.277  0.231  0.383  0.335
+                          0.10   0.206  0.137  0.397  0.380
+                          0.50   0.329  0.311  0.439  0.495
+           tri_all        0.05   0.494  0.453  0.069  0.039
+                          0.10   0.304  0.339  0.088  0.056
+                          0.50   0.598  0.529  0.114  0.120
+
+## 2. Collapses on BloodMNIST up to round 300 (D1 definition: MA10 drops >= 5 p.p. below its running max, onset >= 60)
+
+| system | runs with a collapse, native | parity | cells with >= 2/5 seeds, native | parity |
+|---|---|---|---|---|
+| tri_all | 24/95 | 12/95 | 6 | 2 |
+| cos_bin | 89/95 | 57/95 | 18 | 15 |
+| cosserver_only | 86/95 | 43/95 | 18 | 13 |
+
+Cells with any collapse (seeds out of 5):
+
+ alpha      attack_type         system  native  parity
+  0.05   gaussian_noise        tri_all       1       1
+  0.05   krum_collusion        tri_all       1       0
+  0.05   label_flipping        tri_all       5       3
+  0.05 low_mag_backdoor        tri_all       2       0
+  0.05    sign_flipping        tri_all       5       5
+  0.05      trim_attack        tri_all       1       1
+  0.10   label_flipping        tri_all       2       0
+  0.10 low_mag_backdoor        tri_all       1       1
+  0.10    sign_flipping        tri_all       3       0
+  0.50   label_flipping        tri_all       1       0
+  0.50    sign_flipping        tri_all       2       1
+  0.05   gaussian_noise        cos_bin       5       3
+  0.05   krum_collusion        cos_bin       5       4
+  0.05   label_flipping        cos_bin       5       5
+  0.05 low_mag_backdoor        cos_bin       5       3
+  0.05    sign_flipping        cos_bin       5       5
+  0.05      trim_attack        cos_bin       5       5
+  0.10   gaussian_noise        cos_bin       5       4
+  0.10   krum_collusion        cos_bin       5       4
+  0.10   label_flipping        cos_bin       5       4
+  0.10 low_mag_backdoor        cos_bin       5       5
+  0.10    sign_flipping        cos_bin       5       0
+  0.10      trim_attack        cos_bin       5       2
+  0.50  fltrust_aligned        cos_bin       1       0
+  0.50   gaussian_noise        cos_bin       5       3
+  0.50   krum_collusion        cos_bin       5       3
+  0.50   label_flipping        cos_bin       5       1
+  0.50 low_mag_backdoor        cos_bin       5       3
+  0.50    sign_flipping        cos_bin       3       1
+  0.50      trim_attack        cos_bin       5       2
+  0.05   gaussian_noise cosserver_only       5       2
+  0.05   krum_collusion cosserver_only       5       1
+  0.05   label_flipping cosserver_only       5       1
+  0.05 low_mag_backdoor cosserver_only       5       0
+  0.05    sign_flipping cosserver_only       5       2
+  0.05      trim_attack cosserver_only       5       1
+  0.10   gaussian_noise cosserver_only       5       3
+  0.10   krum_collusion cosserver_only       5       3
+  0.10   label_flipping cosserver_only       5       4
+  0.10 low_mag_backdoor cosserver_only       5       5
+  0.10    sign_flipping cosserver_only       2       2
+  0.10      trim_attack cosserver_only       5       2
+  0.50   gaussian_noise cosserver_only       5       3
+  0.50   krum_collusion cosserver_only       5       4
+  0.50   label_flipping cosserver_only       5       2
+  0.50 low_mag_backdoor cosserver_only       5       5
+  0.50    sign_flipping cosserver_only       5       1
+  0.50      trim_attack cosserver_only       4       2

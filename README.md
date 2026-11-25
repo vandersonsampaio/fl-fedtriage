@@ -29,7 +29,7 @@ All results below are pre-registered and documented in [fl-gradf `results/`](htt
 
 | Finding | Source in fl-gradf |
 |---|---|
-| Discrete rule selection (GRADF's DQN, FedStrategist) does not beat random selection; continuous per-client weighting (AdaAggRL) captures most of the headroom (MNIST, first version of P1; the revised P1, with CIFAR-10 and FLTrust step parity, is being rewritten and does not keep this reading as stated) | tag [`p1.0.0`](https://github.com/vandersonsampaio/fl-gradf/tree/p1.0.0) (paper P1) |
+| No learned component beats the best equivalent fixed alternative. There is room to adapt (positive out-of-sample headroom on CIFAR-10), and what fills it is granularity, hardening layers and the action set: GRADF's gain over the simple rules comes from its layers, and FedStrategist's gain on CIFAR-10 comes from its 7-action set, tying the best fixed rule among the same 7 actions. The first version of P1 read this as "discrete selection does not beat random, continuous weighting captures the headroom"; the revised P1 (CIFAR-10, FLTrust step parity) does not keep that reading | P1, tags [`p1.0.0`](https://github.com/vandersonsampaio/fl-gradf/tree/p1.0.0) (first version), `p1.2.0-cifar10` and `p1.2.0-mnist` (revised) |
 | Removing AdaAggRL's TD3 does not hurt, and slightly improves accuracy; S_R alone is as good as the full signal set | `results/frente1_ablacao_adaaggrl/` |
 | In the official AdaAggRL code, TD3 is equivalent to a fixed action, on MNIST and on BloodMNIST; the policy does not move from its initialization | `results/b21_replicacao_oficial/`, `results/b31_medmnist_oficial/` |
 | No TD3 configuration (steelman) beats the fixed action | `results/b23_steelman_oficial/`, `results/b23b_steelman_normalizado/` |
@@ -84,6 +84,7 @@ Block B1, descriptive, seeds 72–76. `tri_all`, `cos_bin`, `cosserver_only` and
 - `tri_all` lets in more Byzantine clients than any single signal. The counts are not weighted by effect on the model, and how much harm those clients do was not measured.
 - In this grid, `tri_all` − best single signal on BloodMNIST is +2.76 p.p. at H = 250 (CI95 +1.46; +4.07). At H = 300 and on MNIST, the gain is not shown to be above zero.
 - The outcome is close to structural: with exclusion only when both signals flag, `tri_all` includes every client that either signal alone would include on the same update.
+- The pattern holds under server step parity (root 100): `tri_all` FN 0.453 and FP 0.068 on BloodMNIST, against 0.220 and 0.422 for `cos_bin` ([`results/tri_all_step_parity/RESULT.md`](results/tri_all_step_parity/RESULT.md)).
 
 ---
 
