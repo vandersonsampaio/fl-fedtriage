@@ -1,0 +1,86 @@
+=== bloodmnist_r18: mean per-round AUC (rounds >= 2) ===
+signal                  inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine                 best
+attack_type      alpha                                                                                                              
+fltrust_aligned  0.50       0.472          0.000          0.556     0.020                0.028            0.956      temporal_cosine
+gaussian_noise   0.05       1.000          0.512          0.618     1.000                1.000            1.000            inversion
+                 0.10       1.000          0.388          0.214     1.000                1.000            1.000            inversion
+                 0.50       1.000          0.548          0.110     1.000                1.000            1.000            inversion
+krum_collusion   0.05       0.891          0.853          0.599     0.205                0.252            1.000      temporal_cosine
+                 0.10       0.888          0.790          0.334     0.026                0.040            1.000      temporal_cosine
+                 0.50       0.984          0.521          0.284     0.011                0.024            1.000      temporal_cosine
+label_flipping   0.05       0.576          0.940          0.466     0.969                0.952            0.460             neg_norm
+                 0.10       0.285          1.000          0.880     0.999                0.999            0.082        server_cosine
+                 0.50       0.186          0.998          1.000     0.998                1.000            0.182  neg_median_distance
+low_mag_backdoor 0.05       0.532          0.611          0.496     0.622                0.618            0.523             neg_norm
+                 0.10       0.597          0.354          0.453     0.721                0.728            0.386  neg_median_distance
+                 0.50       0.514          0.715          0.382     0.286                0.274            0.745      temporal_cosine
+sign_flipping    0.05       0.528          0.985          0.628     0.786                0.775            0.559        server_cosine
+                 0.10       0.267          1.000          0.779     0.911                0.902            0.167        server_cosine
+                 0.50       0.370          0.605          0.644     0.551                0.614            0.639        median_cosine
+trim_attack      0.05       0.355          0.928          0.713     1.000                1.000            0.637             neg_norm
+                 0.10       0.845          0.843          0.122     1.000                1.000            0.998             neg_norm
+                 0.50       0.942          0.554          0.150     1.000                1.000            0.999             neg_norm
+
+--- bloodmnist_r18: mean over α ---
+signal            inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine
+attack_type                                                                                              
+fltrust_aligned       0.472          0.000          0.556     0.020                0.028            0.956
+gaussian_noise        1.000          0.483          0.314     1.000                1.000            1.000
+krum_collusion        0.921          0.721          0.406     0.081                0.105            1.000
+label_flipping        0.349          0.980          0.782     0.989                0.984            0.241
+low_mag_backdoor      0.548          0.560          0.444     0.543                0.540            0.552
+sign_flipping         0.388          0.863          0.684     0.749                0.764            0.455
+trim_attack           0.714          0.775          0.329     1.000                1.000            0.878
+
+--- bloodmnist_r18: Spearman between signals (all rows) ---
+                     inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine
+inversion                 1.00          -0.08          -0.12      0.21                 0.22            -0.03
+server_cosine            -0.08           1.00           0.15     -0.12                -0.11             0.10
+median_cosine            -0.12           0.15           1.00      0.13                 0.23            -0.10
+neg_norm                  0.21          -0.12           0.13      1.00                 0.99            -0.16
+neg_median_distance       0.22          -0.11           0.23      0.99                 1.00            -0.17
+temporal_cosine          -0.03           0.10          -0.10     -0.16                -0.17             1.00
+
+=== cifar10_r18: mean per-round AUC (rounds >= 2) ===
+signal                  inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine             best
+attack_type      alpha                                                                                                          
+fltrust_aligned  0.50       0.472          0.000          0.759     0.009                0.020            0.821  temporal_cosine
+gaussian_noise   0.05       0.988          0.569          0.369     1.000                1.000            1.000         neg_norm
+                 0.10       1.000          0.563          0.101     1.000                1.000            1.000         neg_norm
+                 0.50       1.000          0.506          0.024     1.000                1.000            1.000        inversion
+krum_collusion   0.05       0.760          0.698          0.247     0.009                0.012            1.000  temporal_cosine
+                 0.10       0.650          0.857          0.207     0.025                0.027            1.000  temporal_cosine
+                 0.50       0.976          0.680          0.077     0.011                0.017            1.000  temporal_cosine
+label_flipping   0.05       0.499          0.901          0.830     0.821                0.855            0.154    server_cosine
+                 0.10       0.151          1.000          0.904     0.998                0.998            0.203    server_cosine
+                 0.50       0.246          1.000          1.000     1.000                1.000            0.039    server_cosine
+low_mag_backdoor 0.05       0.621          0.473          0.635     0.312                0.350            0.162    median_cosine
+                 0.10       0.471          0.472          0.580     0.713                0.684            0.490         neg_norm
+                 0.50       0.674          0.424          0.330     0.412                0.333            0.540        inversion
+sign_flipping    0.05       0.402          0.993          0.439     0.877                0.870            0.087    server_cosine
+                 0.10       0.273          1.000          0.958     0.915                0.923            0.100    server_cosine
+                 0.50       0.564          0.890          0.166     0.779                0.700            0.405    server_cosine
+trim_attack      0.05       0.951          0.733          0.115     1.000                1.000            0.999         neg_norm
+                 0.10       0.655          0.908          0.305     1.000                1.000            0.890         neg_norm
+                 0.50       0.868          0.688          0.038     1.000                1.000            1.000         neg_norm
+
+--- cifar10_r18: mean over α ---
+signal            inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine
+attack_type                                                                                              
+fltrust_aligned       0.472          0.000          0.759     0.009                0.020            0.821
+gaussian_noise        0.996          0.546          0.165     1.000                1.000            1.000
+krum_collusion        0.796          0.745          0.177     0.015                0.019            1.000
+label_flipping        0.299          0.967          0.912     0.939                0.951            0.132
+low_mag_backdoor      0.589          0.456          0.515     0.479                0.455            0.397
+sign_flipping         0.413          0.961          0.521     0.857                0.831            0.197
+trim_attack           0.825          0.776          0.153     1.000                1.000            0.963
+
+--- cifar10_r18: Spearman between signals (all rows) ---
+                     inversion  server_cosine  median_cosine  neg_norm  neg_median_distance  temporal_cosine
+inversion                 1.00          -0.11          -0.09      0.18                 0.20            -0.15
+server_cosine            -0.11           1.00           0.08     -0.15                -0.14             0.16
+median_cosine            -0.09           0.08           1.00     -0.12                 0.02            -0.23
+neg_norm                  0.18          -0.15          -0.12      1.00                 0.98            -0.08
+neg_median_distance       0.20          -0.14           0.02      0.98                 1.00            -0.10
+temporal_cosine          -0.15           0.16          -0.23     -0.08                -0.10             1.00
+
