@@ -69,6 +69,8 @@ With a 20-sample root, `tri_all` still beats the best single signal on that root
 
 The BloodMNIST comparisons with GRADF, AdaAggRL, TARS, AdaBFL and FLTrust form one Holm family (p<sub>Holm</sub> = 0.006 for each). FedStrategist itself beats FLTrust on BloodMNIST (+4.31, CI95 +1.40 to +7.21), so a learned defense does beat the strongest fixed rule there, and `tri_all` beats both; on MNIST, AdaAggRL and FLTrust do not differ. Per cell, `tri_all` loses to FedStrategist on `fltrust_aligned` at α = 0.5 at every horizon and on sign flipping at α = 0.05 at H = 300 (the late collapse below). Server cost per round (isolated, one thread): `tri_all` 1.96 s on BloodMNIST and 1.88 s on MNIST, against 2.43 and 2.29 s for AdaAggRL (faster on both, p = 0.016 each) and 0.04 and 0.08 s for FLTrust.
 
+**Memory ablation (exploratory).** On the F3 grid and machine, `tri_all` was rerun with λ = 1 (no memory), paired bit for bit with the F3 runs ([`ADDENDUM.md`](results/f3_lam1/ADDENDUM.md), written before the runs; [`RESULT.md`](results/f3_lam1/RESULT.md)). The memory helps on both datasets: λ = 2 − λ = 1 = **+4.29 p.p.** on BloodMNIST at H = 250 (CI95 +3.87 to +4.72) and **+2.96** on MNIST at H = 150 (CI95 +2.41 to +3.50), 10/10 seeds at every horizon (two-sided Wilcoxon p = 0.002). Most of the gain is under Gaussian noise (+14 to +25 p.p. per cell on BloodMNIST); λ = 1 is better only in three BloodMNIST α = 0.5 cells, by at most 2.5 p.p. and never at H = 250. This differs from the fl-gradf decomposition above, where memory did not help on average on the AdaAggRL skeleton.
+
 ---
 
 ## Mechanism of the gain
@@ -153,6 +155,7 @@ This repository was created from **[fl-gradf](https://github.com/vandersonsampai
 | `results/tri_all_step_parity/` | `tri_all`, `cos_bin` and `cosserver_only` under FLTrust step parity (root 100, seeds 72–76). `PLAN.md` was written before the runs; `RESULT.md`: not at risk on either side | new |
 | `results/tri_all_root20/` | The same three systems at root 20, native and under step parity (seeds 72–76). `PLAN.md` was written before the runs (queue change in `AMENDMENT.md`); `RESULT.md`: not at risk on either side | new |
 | `results/tri_all_sc/` | Block D2: `tri_all` with a cap only on included norms above 3 × their median (seeds 72–76). `PLAN.md` was written before the runs; `RESULT.md`: passes all three conditions (the late collapse goes away, Δ +0.64 p.p. on BloodMNIST at H = 250 and +0.48 on MNIST, no new collapse); exploratory, `tri_all` unchanged | new |
+| `scripts/f3_lam1_analysis.py`, `results/f3_lam1/` | Memory ablation on the F3 grid: `tri_all` with λ = 1 on seeds 62–71, paired with the F3 runs. `ADDENDUM.md` was written before the runs; `RESULT.md`: the memory helps on both datasets | new |
 | `tests/`, `src/**/tests/` | 148 unit and integration tests | new determinism and TRIAGE tests |
 
 Not imported: GRADF's notebooks, the paper drafts, the audit result folders and their analysis scripts, and the local references. Removed after the import: see [Provenance](#provenance).

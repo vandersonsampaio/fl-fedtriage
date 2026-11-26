@@ -1,0 +1,7 @@
+F3 reproduction test, current code, PC, CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2, 7 jobs in parallel, 40 rounds
+bloodmnist a0.05_sign_flipping_seed70.csv rounds 40 max|diff| 0.0
+bloodmnist a0.1_trim_attack_seed62.csv rounds 40 max|diff| 0.0
+bloodmnist a0.5_label_flipping_seed65.csv rounds 40 max|diff| 0.0
+mnist a0.05_krum_collusion_seed71.csv rounds 40 max|diff| 0.0
+mnist a0.1_gaussian_noise_seed67.csv rounds 40 max|diff| 0.0
+mnist a0.5_fltrust_aligned_seed63.csv rounds 40 max|diff| 0.0
