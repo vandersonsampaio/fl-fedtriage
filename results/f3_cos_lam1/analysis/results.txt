@@ -1,0 +1,124 @@
+# Memory x rule interaction on the F3 grid
+
+interaction = (tri_all lam2 - lam1) - (cos_bin lam2 - lam1); positive = memory helps tri_all more
+
+## all cells
+
+| dataset, horizon | tri2 | tri1 | cos2 | cos1 | contrast | mean (p.p.) | CI95 | seeds > 0 | Wilcoxon p |
+|---|---|---|---|---|---|---|---|---|---|
+| bloodmnist H=250 (primary) | 0.6467 | 0.6038 | 0.6131 | 0.5913 | interaction | +2.12 | [+1.07; +3.16] | 10/10 | 0.0020 |
+| bloodmnist H=250 (primary) |  | | |  | mem_tri | +4.29 | [+3.87; +4.72] | 10/10 | 0.0020 |
+| bloodmnist H=250 (primary) |  | | |  | mem_cos | +2.18 | [+1.24; +3.12] | 9/10 | 0.0039 |
+| bloodmnist H=150 | 0.6292 | 0.5820 | 0.5746 | 0.5707 | interaction | +4.33 | [+2.09; +6.56] | 9/10 | 0.0039 |
+| bloodmnist H=150 |  | | |  | mem_tri | +4.72 | [+4.16; +5.27] | 10/10 | 0.0020 |
+| bloodmnist H=150 |  | | |  | mem_cos | +0.39 | [-1.48; +2.26] | 7/10 | 0.3750 |
+| bloodmnist H=300 | 0.6463 | 0.6015 | 0.6090 | 0.5898 | interaction | +2.55 | [+1.56; +3.55] | 10/10 | 0.0020 |
+| bloodmnist H=300 |  | | |  | mem_tri | +4.48 | [+4.10; +4.85] | 10/10 | 0.0020 |
+| bloodmnist H=300 |  | | |  | mem_cos | +1.92 | [+1.00; +2.85] | 9/10 | 0.0059 |
+| mnist H=150 (primary) | 0.8853 | 0.8557 | 0.8761 | 0.8615 | interaction | +1.50 | [+0.55; +2.45] | 9/10 | 0.0098 |
+| mnist H=150 (primary) |  | | |  | mem_tri | +2.96 | [+2.41; +3.50] | 10/10 | 0.0020 |
+| mnist H=150 (primary) |  | | |  | mem_cos | +1.46 | [+0.54; +2.37] | 10/10 | 0.0020 |
+
+## without fltrust_aligned a0.5 (sensitivity)
+
+| dataset, horizon | tri2 | tri1 | cos2 | cos1 | contrast | mean (p.p.) | CI95 | seeds > 0 | Wilcoxon p |
+|---|---|---|---|---|---|---|---|---|---|
+| bloodmnist H=250 (primary) | 0.6438 | 0.5976 | 0.6104 | 0.5846 | interaction | +2.04 | [+0.99; +3.08] | 9/10 | 0.0059 |
+| bloodmnist H=250 (primary) |  | | |  | mem_tri | +4.62 | [+4.24; +5.00] | 10/10 | 0.0020 |
+| bloodmnist H=250 (primary) |  | | |  | mem_cos | +2.58 | [+1.61; +3.56] | 10/10 | 0.0020 |
+| bloodmnist H=150 | 0.6262 | 0.5751 | 0.5707 | 0.5637 | interaction | +4.41 | [+2.22; +6.61] | 9/10 | 0.0039 |
+| bloodmnist H=150 |  | | |  | mem_tri | +5.11 | [+4.53; +5.70] | 10/10 | 0.0020 |
+| bloodmnist H=150 |  | | |  | mem_cos | +0.70 | [-1.15; +2.55] | 8/10 | 0.2754 |
+| bloodmnist H=300 | 0.6424 | 0.5945 | 0.6052 | 0.5831 | interaction | +2.58 | [+1.50; +3.65] | 10/10 | 0.0020 |
+| bloodmnist H=300 |  | | |  | mem_tri | +4.79 | [+4.35; +5.23] | 10/10 | 0.0020 |
+| bloodmnist H=300 |  | | |  | mem_cos | +2.21 | [+1.25; +3.17] | 9/10 | 0.0059 |
+| mnist H=150 (primary) | 0.8837 | 0.8525 | 0.8813 | 0.8618 | interaction | +1.17 | [+0.18; +2.17] | 9/10 | 0.0371 |
+| mnist H=150 (primary) |  | | |  | mem_tri | +3.12 | [+2.54; +3.70] | 10/10 | 0.0020 |
+| mnist H=150 (primary) |  | | |  | mem_cos | +1.95 | [+0.98; +2.91] | 10/10 | 0.0020 |
+
+## Per cell, interaction beyond 2 standard errors over seeds (descriptive)
+
+outcome             tie  tri_all gains more
+dataset    horizon                         
+bloodmnist 150       16                   3
+           250       14                   5
+           300       16                   3
+mnist      150       13                   6
+
+   dataset  horizon  alpha      attack_type  mem_tri_mean  mem_cos_mean  interaction_mean  interaction_sem            outcome
+bloodmnist      250   0.05   gaussian_noise         24.55         12.22             12.33             3.67 tri_all gains more
+bloodmnist      250   0.05   krum_collusion          0.68          4.36             -3.69             3.64                tie
+bloodmnist      250   0.05   label_flipping          1.04         -2.79              3.83             4.17                tie
+bloodmnist      250   0.05 low_mag_backdoor          0.41         -0.83              1.24             2.12                tie
+bloodmnist      250   0.05    sign_flipping          0.29         -4.38              4.67             2.46                tie
+bloodmnist      250   0.05      trim_attack          3.93          4.01             -0.08             4.30                tie
+bloodmnist      250   0.10   gaussian_noise         13.86          8.45              5.41             3.44                tie
+bloodmnist      250   0.10   krum_collusion          0.19          0.15              0.04             1.15                tie
+bloodmnist      250   0.10   label_flipping          5.88          0.95              4.93             3.80                tie
+bloodmnist      250   0.10 low_mag_backdoor          0.56         -0.13              0.69             2.60                tie
+bloodmnist      250   0.10    sign_flipping          2.04         -0.82              2.86             0.86 tri_all gains more
+bloodmnist      250   0.10      trim_attack          8.95          2.98              5.97             2.38 tri_all gains more
+bloodmnist      250   0.50  fltrust_aligned         -1.52         -5.09              3.57             1.17 tri_all gains more
+bloodmnist      250   0.50   gaussian_noise         19.68         11.23              8.45             1.83 tri_all gains more
+bloodmnist      250   0.50   krum_collusion         -0.24          2.32             -2.56             1.89                tie
+bloodmnist      250   0.50   label_flipping         -0.08          1.25             -1.33             1.37                tie
+bloodmnist      250   0.50 low_mag_backdoor         -0.46         -0.35             -0.11             1.93                tie
+bloodmnist      250   0.50    sign_flipping          0.02          2.37             -2.35             1.25                tie
+bloodmnist      250   0.50      trim_attack          1.84          5.50             -3.66             2.95                tie
+bloodmnist      150   0.05   gaussian_noise         30.90          9.06             21.84             4.39 tri_all gains more
+bloodmnist      150   0.05   krum_collusion          0.78         -0.39              1.17             3.53                tie
+bloodmnist      150   0.05   label_flipping          0.17         -3.76              3.93             3.39                tie
+bloodmnist      150   0.05 low_mag_backdoor          3.33          1.25              2.08             3.10                tie
+bloodmnist      150   0.05    sign_flipping          0.75         -6.59              7.33             4.30                tie
+bloodmnist      150   0.05      trim_attack          0.39         -3.20              3.60             3.18                tie
+bloodmnist      150   0.10   gaussian_noise         14.78          6.44              8.34             3.56 tri_all gains more
+bloodmnist      150   0.10   krum_collusion          0.12         -3.15              3.27             3.36                tie
+bloodmnist      150   0.10   label_flipping          3.10          1.59              1.51             3.51                tie
+bloodmnist      150   0.10 low_mag_backdoor         -0.54         -3.06              2.52             2.81                tie
+bloodmnist      150   0.10    sign_flipping          2.79          1.72              1.06             1.77                tie
+bloodmnist      150   0.10      trim_attack          8.03          2.93              5.10             3.68                tie
+bloodmnist      150   0.50  fltrust_aligned         -2.46         -5.21              2.76             2.28                tie
+bloodmnist      150   0.50   gaussian_noise         27.73          9.38             18.35             5.65 tri_all gains more
+bloodmnist      150   0.50   krum_collusion          0.31          2.05             -1.74             1.11                tie
+bloodmnist      150   0.50   label_flipping         -0.06         -0.43              0.37             1.89                tie
+bloodmnist      150   0.50 low_mag_backdoor         -0.82         -1.39              0.57             2.68                tie
+bloodmnist      150   0.50    sign_flipping         -1.09          0.43             -1.52             1.30                tie
+bloodmnist      150   0.50      trim_attack          1.40         -0.27              1.66             1.18                tie
+bloodmnist      300   0.05   gaussian_noise         26.81         15.19             11.62             2.89 tri_all gains more
+bloodmnist      300   0.05   krum_collusion          0.61          0.09              0.51             2.78                tie
+bloodmnist      300   0.05   label_flipping          0.50          2.47             -1.97             2.99                tie
+bloodmnist      300   0.05 low_mag_backdoor          0.66         -3.15              3.81             2.80                tie
+bloodmnist      300   0.05    sign_flipping         -0.60          0.90             -1.50             2.23                tie
+bloodmnist      300   0.05      trim_attack          3.88         -2.45              6.33             3.60                tie
+bloodmnist      300   0.10   gaussian_noise         10.72          9.93              0.79             2.04                tie
+bloodmnist      300   0.10   krum_collusion          0.21          1.17             -0.96             2.08                tie
+bloodmnist      300   0.10   label_flipping          9.56          2.01              7.55             3.40 tri_all gains more
+bloodmnist      300   0.10 low_mag_backdoor         -0.06          1.06             -1.12             1.70                tie
+bloodmnist      300   0.10    sign_flipping          2.89         -0.33              3.22             2.59                tie
+bloodmnist      300   0.10      trim_attack          9.75          6.34              3.41             3.52                tie
+bloodmnist      300   0.50  fltrust_aligned         -1.11         -3.25              2.13             1.78                tie
+bloodmnist      300   0.50   gaussian_noise         20.92         10.40             10.52             4.19 tri_all gains more
+bloodmnist      300   0.50   krum_collusion          0.10         -2.63              2.73             2.59                tie
+bloodmnist      300   0.50   label_flipping         -0.23          1.73             -1.95             1.72                tie
+bloodmnist      300   0.50 low_mag_backdoor         -0.90         -4.48              3.58             2.32                tie
+bloodmnist      300   0.50    sign_flipping         -0.91         -1.06              0.15             1.76                tie
+bloodmnist      300   0.50      trim_attack          2.27          2.64             -0.37             1.72                tie
+     mnist      150   0.05   gaussian_noise         10.83         12.29             -1.46             2.28                tie
+     mnist      150   0.05   krum_collusion          0.14         -2.70              2.84             0.86 tri_all gains more
+     mnist      150   0.05   label_flipping          0.42          3.97             -3.56             2.85                tie
+     mnist      150   0.05 low_mag_backdoor          0.07         -0.13              0.21             2.38                tie
+     mnist      150   0.05    sign_flipping          8.79          0.07              8.72             2.18 tri_all gains more
+     mnist      150   0.05      trim_attack          9.64         -2.29             11.93             3.02 tri_all gains more
+     mnist      150   0.10   gaussian_noise          8.92         10.55             -1.63             1.66                tie
+     mnist      150   0.10   krum_collusion          0.02          2.36             -2.34             1.30                tie
+     mnist      150   0.10   label_flipping          3.16          3.04              0.12             0.78                tie
+     mnist      150   0.10 low_mag_backdoor          0.14          0.24             -0.09             0.83                tie
+     mnist      150   0.10    sign_flipping          1.02         -0.28              1.30             0.42 tri_all gains more
+     mnist      150   0.10      trim_attack          0.36         -0.01              0.36             1.37                tie
+     mnist      150   0.50  fltrust_aligned          0.01         -7.34              7.35             1.28 tri_all gains more
+     mnist      150   0.50   gaussian_noise         10.20          5.28              4.92             1.25 tri_all gains more
+     mnist      150   0.50   krum_collusion          0.01          0.58             -0.58             0.45                tie
+     mnist      150   0.50   label_flipping          0.12          0.60             -0.48             0.33                tie
+     mnist      150   0.50 low_mag_backdoor          0.01         -1.22              1.23             0.82                tie
+     mnist      150   0.50    sign_flipping          0.38          0.18              0.21             0.21                tie
+     mnist      150   0.50      trim_attack          1.92          2.49             -0.56             1.69                tie

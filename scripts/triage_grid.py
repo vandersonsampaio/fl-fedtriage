@@ -106,6 +106,8 @@ CONFIGS: Dict[str, dict] = {
                             lam=2.0),
     # Memory ablation on the F3 grid (results/f3_lam1/ADDENDUM.md): tri_all with lam = 1 (no memory).
     "tri_all_lam1": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="uniform", lam=1.0),
+    # Interaction with the memory on the F3 grid (results/f3_cos_lam1/ADDENDUM.md): cos_bin with lam = 1.
+    "cos_bin_lam1": dict(signals=[SERVER_COSINE], b=0.5, weighting="uniform", lam=1.0),
     "tri_all_soft": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="soft", lam=2.0),
     "tri_all_sc": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="uniform", lam=2.0,
                        norm_cap=3.0),
