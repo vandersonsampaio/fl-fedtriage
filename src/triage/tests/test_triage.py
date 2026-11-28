@@ -404,3 +404,50 @@ class TestAdaptive:
     def test_rule_attacker_rejects_triage_only_modes(self):
         with pytest.raises(ValueError):
             self._run_rule("median", "srmimic_agr")
+
+
+class TestMechanism:
+    def _train(self, rule, **kw):
+        participants = make_synthetic_participants(n_clients=10, n_train=60)
+        learner = TriageLearner(n_rounds=4, n_classes=2, seed=3, attack_type="sign_flipping",
+                                byzantine_ids=[0, 1], rule=rule, **kw)
+        return learner, learner.train(participants, verbose=False)
+
+    @pytest.mark.parametrize("signals,combine,lam", [
+        ([SERVER_COSINE], "any", 2.0), ([INVERSION], "any", 1.0), ([INVERSION, SERVER_COSINE], "any", 1.0),
+        ([INVERSION, SERVER_COSINE], "all", 2.0)])
+    def test_does_not_change_the_trajectory(self, signals, combine, lam):
+        rule = dict(signals=signals, combine=combine, weighting="uniform", lam=lam)
+        a, ha = self._train(TriageRule(**rule))
+        b, hb = self._train(TriageRule(**rule), mechanism=True)
+        np.testing.assert_array_equal(a.global_params, b.global_params)
+        assert [h.global_accuracy for h in ha] == [h.global_accuracy for h in hb]
+        assert len(b.round_log) == 4 and len(b.log) == 40
+
+    def test_group_measures_add_up_to_the_applied_update(self):
+        learner, _ = self._train(TriageRule([SERVER_COSINE], lam=2.0), mechanism=True)
+        for r in learner.round_log:
+            assert r["mass_byz"] + r["mass_hon"] == pytest.approx(1.0)
+        rows = [x for x in learner.log if x["round"] == 2]
+        assert sum(x["weight"] for x in rows) == pytest.approx(1.0)
+        assert all(x["update_norm"] > 0 for x in rows)
+        assert all((x["weight_raw"] == 0) == (not x["included"]) for x in rows)
+
+    def test_group_measures_values(self):
+        from src.triage.learner import group_measures
+
+        updates = [np.array([1.0, 0.0]), np.array([0.0, 2.0]), np.array([3.0, 0.0])]
+        m = group_measures(updates, np.array([0.0, 0.5, 0.5]), np.array([True, False, False]),
+                           np.array([False, True, True]), root=np.array([1.0, 0.0]))
+        assert m["mass_byz"] == 0.0 and m["norm_G_byz"] == 0.0
+        assert np.isnan(m["cos_G_byz_root"])
+        np.testing.assert_allclose(m["norm_G_hon"], np.linalg.norm([1.5, 1.0]))
+        assert m["cos_G_hon_root"] == pytest.approx(1.5 / np.linalg.norm([1.5, 1.0]))
+        assert m["fp_rate"] == 0.0 and m["fn_rate"] == 0.0
+
+    def test_needs_record_and_no_second_stage(self):
+        with pytest.raises(ValueError):
+            TriageLearner(n_rounds=1, n_classes=2, rule=TriageRule([SERVER_COSINE]), record=False, mechanism=True)
+        with pytest.raises(ValueError):
+            TriageLearner(n_rounds=1, n_classes=2, rule=TriageRule([SERVER_COSINE]), second_stage="median",
+                          mechanism=True)

@@ -2,7 +2,11 @@
 Grid runner for TRIAGE and its references: one job = one system on one cell (dataset, α, attack)
 and seed. Writes the global accuracy of every round to
 <out>/raw/<dataset>/<system>/a<alpha>_<attack>_seed<seed>.csv and, with --log, the per-client
-log (signals, decision, is_byz) next to it as .log.csv.gz. Existing outputs are skipped.
+log (signals, decision, is_byz) next to it as .log.csv.gz. With --instrument (TRIAGE systems), the
+per-client log without observed extra signals, plus the update norm and the raw weight of every
+client, and the per-round group measures (weight mass and effective contribution of the Byzantine
+and honest clients, `src.triage.learner.group_measures`) as .rounds.csv.gz; the trajectory does not
+change. Existing outputs are skipped.
 
 Systems:
   rules       fedavg, fltrust, trimmed_mean, clustering, median, krum (server update always
@@ -108,6 +112,10 @@ CONFIGS: Dict[str, dict] = {
     "tri_all_lam1": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="uniform", lam=1.0),
     # Interaction with the memory on the F3 grid (results/f3_cos_lam1/ADDENDUM.md): cos_bin with lam = 1.
     "cos_bin_lam1": dict(signals=[SERVER_COSINE], b=0.5, weighting="uniform", lam=1.0),
+    # Signal combination x memory on the F3 grid (results/p3_mechanisms/ADDENDUM.md): the single SR
+    # signal and the rule that excludes on either flag, without memory.
+    "sr_bin_lam1": dict(signals=[INVERSION], b=0.5, weighting="uniform", lam=1.0),
+    "tri_any_lam1": dict(signals=[INVERSION, SERVER_COSINE], combine="any", b=0.5, weighting="uniform", lam=1.0),
     "tri_all_soft": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="soft", lam=2.0),
     "tri_all_sc": dict(signals=[INVERSION, SERVER_COSINE], combine="all", b=0.5, weighting="uniform", lam=2.0,
                        norm_cap=3.0),
@@ -403,7 +411,7 @@ def steps_tag(server_steps: str = "native") -> str:
 def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rounds: int, out: str,
             model: str = "logistic", log: bool = False, root_size: int = ROOT_SIZE,
             root_client: Optional[int] = None, root_noise: float = 0.0,
-            server_steps: str = "native") -> Optional[str]:
+            server_steps: str = "native", instrument: bool = False) -> Optional[str]:
     from src.fl.attacked_learner import AttackedFederatedLearner
     from src.triage import TriageLearner, TriageRule
     from src.utils.data_loader import load_dataset_participants
@@ -441,7 +449,9 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     elif system == "oracle_uniform":
         learner = build_oracle_learner()[0](attack_type=attack, byzantine_ids=BYZ, **common)
     elif system in CONFIGS:
-        observe = [s for s in ALL_SIGNALS if s != INVERSION or model == "logistic"] if log else []
+        observe = [s for s in ALL_SIGNALS if s != INVERSION or model == "logistic"] if log and not instrument else []
+        mech = dict(mechanism=True) if instrument else {}
+        log = log or instrument
         cfg = dict(CONFIGS[system])
         second_stage = cfg.pop("second_stage", None)
         norm_cap = cfg.pop("norm_cap", None)
@@ -449,12 +459,15 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
             from src.triage.adaptive import AdaptiveTriageLearner
             learner = AdaptiveTriageLearner(adaptive=attack, byzantine_ids=BYZ, rule=TriageRule(**cfg), record=log,
                                             observe=observe, second_stage=second_stage, norm_cap=norm_cap,
-                                            **common)
+                                            **mech, **common)
         else:
             learner = TriageLearner(attack_type=attack, byzantine_ids=BYZ, rule=TriageRule(**cfg), record=log,
-                                    observe=observe, second_stage=second_stage, norm_cap=norm_cap, **common)
+                                    observe=observe, second_stage=second_stage, norm_cap=norm_cap, **mech,
+                                    **common)
     else:
         raise ValueError(f"unknown system {system!r}")
+    if instrument and system not in CONFIGS:
+        raise ValueError("--instrument applies to the TRIAGE systems only")
     server_sec = instrument_server_time(learner)
     ckpt = os.path.join(out, "ckpt", os.path.relpath(path, out) + ".pkl")
     ck = add_checkpointing(learner, ckpt, server_sec)
@@ -477,6 +490,8 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     df.to_csv(tmp, index=False)
     if log and getattr(learner, "log", None):
         pd.DataFrame(learner.log).to_csv(path.replace(".csv", ".log.csv.gz"), index=False)
+    if instrument:
+        pd.DataFrame(learner.round_log).to_csv(path.replace(".csv", ".rounds.csv.gz"), index=False)
     os.replace(tmp, path)
     if os.path.exists(ckpt):
         os.remove(ckpt)
@@ -487,7 +502,8 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
 
 def jobs(datasets: List[str], systems: List[str], seeds: List[int], rounds: int, out: str,
          model: str, log: bool, attacks: Optional[List[str]] = None, root_size: int = ROOT_SIZE,
-         root_client: Optional[int] = None, root_noise: float = 0.0, server_steps: str = "native") -> List[str]:
+         root_client: Optional[int] = None, root_noise: float = 0.0, server_steps: str = "native",
+         instrument: bool = False) -> List[str]:
     lines = []
     base = 'CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 venv/bin/python -m scripts.triage_grid cell'
     tag = root_tag(root_size, root_client, root_noise) + steps_tag(server_steps)
@@ -503,7 +519,7 @@ def jobs(datasets: List[str], systems: List[str], seeds: List[int], rounds: int,
                         continue
                     lines.append(f"{base} --dataset {dataset} --system {system} --alpha {alpha} --attack {attack} "
                                  f"--seed {seed} --rounds {rounds} --out {out} --model {model}"
-                                 + root_args + (" --log" if log else ""))
+                                 + root_args + (" --log" if log else "") + (" --instrument" if instrument else ""))
     return lines
 
 
@@ -519,6 +535,7 @@ def main():
     c.add_argument("--rounds", type=int, default=150)
     c.add_argument("--model", default="logistic", choices=["logistic", "cnn"])
     c.add_argument("--log", action="store_true")
+    c.add_argument("--instrument", action="store_true")
     c.add_argument("--out", required=True)
     j = sub.add_parser("jobs")
     j.add_argument("--datasets", nargs="+", default=["mnist"], choices=sorted(DATASETS))
@@ -528,6 +545,7 @@ def main():
     j.add_argument("--rounds", type=int, default=150)
     j.add_argument("--model", default="logistic", choices=["logistic", "cnn"])
     j.add_argument("--log", action="store_true")
+    j.add_argument("--instrument", action="store_true")
     j.add_argument("--out", required=True)
     for q in (c, j):
         q.add_argument("--root_size", type=int, default=ROOT_SIZE)
@@ -538,9 +556,11 @@ def main():
     root = dict(root_size=a.root_size, root_client=a.root_client, root_noise=a.root_noise,
                 server_steps=a.server_steps)
     if a.cmd == "cell":
-        run_job(a.dataset, a.system, a.alpha, a.attack, a.seed, a.rounds, a.out, a.model, a.log, **root)
+        run_job(a.dataset, a.system, a.alpha, a.attack, a.seed, a.rounds, a.out, a.model, a.log, **root,
+                instrument=a.instrument)
     else:
-        print("\n".join(jobs(a.datasets, a.systems, a.seeds, a.rounds, a.out, a.model, a.log, a.attacks, **root)))
+        print("\n".join(jobs(a.datasets, a.systems, a.seeds, a.rounds, a.out, a.model, a.log, a.attacks, **root,
+                              instrument=a.instrument)))
 
 
 if __name__ == "__main__":

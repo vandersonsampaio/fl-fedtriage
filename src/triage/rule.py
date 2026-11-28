@@ -51,6 +51,7 @@ class Decision:
     h: np.ndarray
     fallback: bool
     deciding: Dict[str, np.ndarray]
+    raw_weights: Optional[np.ndarray] = None
 
     def reasons(self) -> List[str]:
         """Per client: "fallback" (every weight was zero), "included", or "excluded:<signals>"
@@ -165,4 +166,4 @@ class TriageRule:
         total = float(w.sum())
         fallback = total < 1e-8
         weights = np.ones(n) / n if fallback else w / total
-        return Decision(raw, normalized, thresholds, flags, ~excluded, weights, new_h, fallback, deciding)
+        return Decision(raw, normalized, thresholds, flags, ~excluded, weights, new_h, fallback, deciding, w)
