@@ -77,6 +77,8 @@ The BloodMNIST comparisons with GRADF, AdaAggRL, TARS, AdaBFL and FLTrust form o
 
 **Signal combination × memory (P3, exploratory, fifth use of seeds 62–71, a declared deviation).** Three more arms (`sr_bin` with λ = 1, and the OR rule, which excludes a client when either signal flags it, with λ = 2 and λ = 1) complete a 4 × 2 of rule by memory on the F3 grid ([`ADDENDUM.md`](results/p3_mechanisms/ADDENDUM.md); [`RESULT.md`](results/p3_mechanisms/RESULT.md)). `tri_all` (AND with memory) is the best of the eight arms on both datasets. The memory helps AND the most (+4.29 and +2.96 p.p.), `cos_bin` less, `sr_bin` not at all, and hurts OR (−3.66 on BloodMNIST at H = 250). The edge of AND over OR (+7.72 and +1.46 with memory) exists only with the memory: without it the two tie on BloodMNIST and OR is better on MNIST (−2.14).
 
+**Mechanistic follow-up (P3, descriptive).** From the instrumented logs of both campaigns, without new runs ([`RESULT_FINAL.md`](results/p3_final/RESULT_FINAL.md)). The confirmed BloodMNIST interaction is mostly a Gaussian-noise effect: its three cells contribute +2.21 of the +3.07 p.p., and without them the interaction is +1.02 p.p. (CI95 −0.56 to +2.61). Where the memory helps (AND, cosine), it lowers the Byzantine share of the aggregated update by more than it lowers the Byzantine weight mass, and that fall tracks the accuracy gain across cells. Under OR the memory concentrates the honest weight (about one effective client out of four) in every cell alike, which does not account for where it loses accuracy; that loss is not explained by the logged measures.
+
 ---
 
 ## Mechanism of the gain
@@ -166,6 +168,7 @@ This repository was created from **[fl-gradf](https://github.com/vandersonsampai
 | `scripts/p3_confirmation_analysis.py`, `results/p3_confirmation/` | P3 confirmation of the memory × rule interaction on unused seeds 83–92 (1,520 instrumented jobs). `PREREGISTRATION.md` was frozen with hashes before the runs; `RESULT.md`: confirmed on BloodMNIST, not on MNIST | new |
 | `scripts/p3_mechanisms_analysis.py`, `scripts/p3_mechanism_logs.py`, `results/p3_mechanisms/` | P3 signal combination × memory on the F3 grid (`sr_bin_lam1`, `tri_any`, `tri_any_lam1`, seeds 62–71, 1,140 instrumented jobs). `ADDENDUM.md` was frozen with hashes before the runs; `RESULT.md`: the memory helps AND, not `sr_bin`, and hurts OR | new |
 | `results/p3_queue/` | The P3 queue (2,660 jobs, resumable from checkpoints) | new |
+| `scripts/p3_final_analysis.py`, `scripts/p3_final_figures.py`, `results/p3_final/` | Descriptive mechanistic follow-up of P3 from the instrumented logs: honest weight concentration, attack-family sensitivity of the interaction, vector contributions and temporal dynamics; `RESULT_FINAL.md` answers the four questions | new |
 | `tests/`, `src/**/tests/` | 148 unit and integration tests | new determinism and TRIAGE tests |
 
 Not imported: GRADF's notebooks, the paper drafts, the audit result folders and their analysis scripts, and the local references. Removed after the import: see [Provenance](#provenance).
