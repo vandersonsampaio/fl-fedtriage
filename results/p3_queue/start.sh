@@ -4,7 +4,7 @@
 # the reproduction test needs to hold. Removes STOP and runs every job of jobs.txt without an output CSV;
 # interrupted jobs (stop.sh, kill, shutdown) resume from their checkpoint (<out>/ckpt/, saved every 120 s).
 # Detached use: setsid nohup bash results/p3_queue/start.sh 8 > /dev/null 2>&1 &
-cd /home/notebook/workspace-personal/fl-fedtriage
+cd "$(dirname "$(readlink -f "$0")")/../.."  # raiz do fl-fedtriage
 D=results/p3_queue
 exec 9>$D/.lock; flock -n 9 || { echo "already running"; exit 1; }
 rm -f $D/STOP
