@@ -1,0 +1,25 @@
+# Confirmation of the memory x rule interaction (seeds 83-92)
+
+I = (tri_all lam2 - lam1) - (cos_bin lam2 - lam1), p.p.; H1: I > 0
+
+- bloodmnist H=250 simple effects (descriptive): memory in tri_all +5.11, in cos_bin +2.04; arms tri2 0.6466, tri1 0.5954, cos2 0.6101, cos1 0.5897
+- bloodmnist H=150 (secondary, descriptive): I +3.07 p.p., CI95 [+0.95; +5.19], 9/10 seeds > 0; memory in tri_all +5.15, in cos_bin +2.08; arms tri2 0.6285, tri1 0.5770, cos2 0.5931, cos1 0.5723
+- bloodmnist H=300 (secondary, descriptive): I +2.08 p.p., CI95 [+0.60; +3.56], 10/10 seeds > 0; memory in tri_all +4.91, in cos_bin +2.83; arms tri2 0.6462, tri1 0.5971, cos2 0.6275, cos1 0.5992
+- mnist H=150 simple effects (descriptive): memory in tri_all +2.20, in cos_bin +1.51; arms tri2 0.8812, tri1 0.8592, cos2 0.8759, cos1 0.8608
+
+## Primary tests (Holm over the two datasets, alpha = 0.05)
+
+| dataset, horizon | seeds | mean I (p.p.) | CI95 | one-sided 95% lower bound | seeds > 0 | p | Holm p | confirmed |
+|---|---|---|---|---|---|---|---|---|
+| bloodmnist H=250 | 10 | +3.07 | [+1.77; +4.37] | +2.02 | 10/10 | 0.0010 | 0.0020 | yes |
+| mnist H=150 | 10 | +0.68 | [-0.42; +1.79] | -0.21 | 7/10 | 0.1611 | 0.1611 | no |
+
+## Per cell, I beyond 2 standard errors over seeds (descriptive)
+
+outcome             I < 0  I > 0  tie
+dataset    horizon                   
+bloodmnist 150          0      2   17
+           250          0      6   13
+           300          1      3   15
+mnist      150          3      5   11
+

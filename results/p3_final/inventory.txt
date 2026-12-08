@@ -1,0 +1,27 @@
+# Inventory of the instrumented logs (rounds up to the horizon)
+
+                                  jobs  seeds  cells  rounds_max   rows
+campaign dataset    system                                             
+A        bloodmnist sr_bin_lam1    190     10     19         250  47500
+                    tri_any        190     10     19         250  47500
+                    tri_any_lam1   190     10     19         250  47500
+         mnist      sr_bin_lam1    190     10     19         150  28500
+                    tri_any        190     10     19         150  28500
+                    tri_any_lam1   190     10     19         150  28500
+B        bloodmnist cos_bin        190     10     19         250  47500
+                    cos_bin_lam1   190     10     19         250  47500
+                    tri_all        190     10     19         250  47500
+                    tri_all_lam1   190     10     19         250  47500
+         mnist      cos_bin        190     10     19         150  28500
+                    cos_bin_lam1   190     10     19         150  28500
+                    tri_all        190     10     19         150  28500
+                    tri_all_lam1   190     10     19         150  28500
+
+jobs with missing or extra rounds up to H: 0
+max |mass from per-client weights - mass from per-round log|: byz 3.33e-16, hon 9.99e-16
+cos(G_B, G_H) reconstructed: 214089 rounds with both groups weighted; 22521 left undefined because the smaller group norm is below 1e-06 x the larger (all 292 values beyond |1| + 1e-06 are among them); 191568 defined, 0 beyond |1| + 1e-06, max |cos| 0.9998; no clipping
+clients per round: honest 8 max admitted; accuracy at H available for 2660 instrumented jobs
+
+Fields of the per-client log: round, client, per-signal raw/normalized/threshold/flag, included, weight (applied, uniform 1/n on fallback rounds), h (after the update), reason, is_byz, update_norm, weight_raw.
+Fields of the per-round log: mass_byz, norm_G_byz, cos_G_byz_root, n_byz_included, mass_hon, norm_G_hon, cos_G_hon_root, n_hon_included, fp_rate, fn_rate, norm_G, norm_root, cos_G_root, fallback, accuracy.
+Not stored: the update vectors; cos(G_B, G_H) is reconstructed from ||G||^2 = ||G_B||^2 + ||G_H||^2 + 2 G_B.G_H, and only where both groups have weight.
