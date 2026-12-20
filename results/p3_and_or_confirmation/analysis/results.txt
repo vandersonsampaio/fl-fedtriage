@@ -1,0 +1,123 @@
+# Confirmation of the AND - OR memory interaction (BloodMNIST seeds 93-102, MNIST seeds 93-112)
+
+I = (tri_all lam2 - lam1) - (tri_any lam2 - lam1), p.p.; H1: I > 0
+
+- bloodmnist H=250 simple effects (descriptive): memory in AND +4.00, in OR -3.86; AND - OR at lam 2 +8.26, at lam 1 +0.40; arms and2 0.6474, and1 0.6074, or2 0.5648, or1 0.6034
+- bloodmnist H=150 (secondary, descriptive): I +5.88 p.p., CI95 [+3.50; +8.27], 10/10 seeds > 0; memory in AND +4.33, in OR -1.55; AND - OR at lam 2 +7.16, at lam 1 +1.28; arms and2 0.6273, and1 0.5840, or2 0.5557, or1 0.5713
+- mnist H=150 simple effects (descriptive): memory in AND +2.46, in OR -0.81; AND - OR at lam 2 +1.15, at lam 1 -2.12; arms and2 0.8832, and1 0.8586, or2 0.8717, or1 0.8798
+
+## Primary tests (Holm over the two datasets, alpha = 0.05)
+
+| dataset, horizon | seeds | mean I (p.p.) | CI95 | one-sided 95% lower bound | seeds > 0 | p | Holm p | confirmed |
+|---|---|---|---|---|---|---|---|---|
+| bloodmnist H=250 | 10 | +7.86 | [+6.15; +9.56] | +6.48 | 10/10 | 0.0010 | 0.0010 | yes |
+| mnist H=150 | 20 | +3.26 | [+2.67; +3.85] | +2.78 | 20/20 | 0.0000 | 0.0000 | yes |
+
+## Per cell, I beyond 2 standard errors over seeds (descriptive)
+
+outcome             I > 0  tie
+dataset    horizon            
+bloodmnist 150          6   13
+           250          9   10
+mnist      150         12    7
+
+## Mechanisms at the primary horizons (descriptive, t CI95 over seeds)
+
+   dataset       contrast              metric  n_seeds    mean  ci95_low  ci95_high  undefined_fraction
+bloodmnist       and lam1               ESS_H       10  7.2326    7.2150     7.2501              0.0000
+bloodmnist       and lam1                 P_B       10  0.1234    0.1218     0.1249              0.0000
+bloodmnist       and lam1                 S_B       10  0.3350    0.3294     0.3406              0.0000
+bloodmnist       and lam1    honest_exclusion       10  0.0959    0.0937     0.0981              0.0000
+bloodmnist       and lam1 byzantine_admission       10  0.5271    0.5198     0.5345              0.0000
+bloodmnist       and lam1            fallback       10  0.0000       NaN        NaN              0.0000
+bloodmnist       and lam2               ESS_H       10  7.3521    7.3388     7.3654              0.0000
+bloodmnist       and lam2                 P_B       10  0.0879    0.0854     0.0905              0.0000
+bloodmnist       and lam2                 S_B       10  0.1920    0.1819     0.2022              0.0000
+bloodmnist       and lam2    honest_exclusion       10  0.0708    0.0695     0.0722              0.0000
+bloodmnist       and lam2 byzantine_admission       10  0.5421    0.5303     0.5540              0.0000
+bloodmnist       and lam2            fallback       10  0.0000       NaN        NaN              0.0000
+bloodmnist        or lam1               ESS_H       10  4.0262    4.0042     4.0482              0.0087
+bloodmnist        or lam1                 P_B       10  0.0774    0.0753     0.0796              0.0000
+bloodmnist        or lam1                 S_B       10  0.0835    0.0819     0.0850              0.0000
+bloodmnist        or lam1    honest_exclusion       10  0.5035    0.5000     0.5070              0.0000
+bloodmnist        or lam1 byzantine_admission       10  0.1504    0.1475     0.1533              0.0000
+bloodmnist        or lam1            fallback       10  0.0038    0.0031     0.0046              0.0000
+bloodmnist        or lam2               ESS_H       10  2.9564    2.9246     2.9882              0.0197
+bloodmnist        or lam2                 P_B       10  0.0989    0.0942     0.1037              0.0000
+bloodmnist        or lam2                 S_B       10  0.1000    0.0957     0.1043              0.0000
+bloodmnist        or lam2    honest_exclusion       10  0.5106    0.5080     0.5132              0.0000
+bloodmnist        or lam2 byzantine_admission       10  0.1615    0.1577     0.1653              0.0000
+bloodmnist        or lam2            fallback       10  0.0070    0.0060     0.0081              0.0000
+     mnist       and lam1               ESS_H       20  7.2314    7.2150     7.2477              0.0000
+     mnist       and lam1                 P_B       20  0.1076    0.1054     0.1098              0.0000
+     mnist       and lam1                 S_B       20  0.2772    0.2684     0.2860              0.0000
+     mnist       and lam1    honest_exclusion       20  0.0961    0.0940     0.0981              0.0000
+     mnist       and lam1 byzantine_admission       20  0.4543    0.4439     0.4648              0.0000
+     mnist       and lam1            fallback       20  0.0000       NaN        NaN              0.0000
+     mnist       and lam2               ESS_H       20  7.2006    7.1763     7.2249              0.0000
+     mnist       and lam2                 P_B       20  0.0838    0.0807     0.0868              0.0000
+     mnist       and lam2                 S_B       20  0.2088    0.1961     0.2215              0.0000
+     mnist       and lam2    honest_exclusion       20  0.0931    0.0905     0.0958              0.0000
+     mnist       and lam2 byzantine_admission       20  0.4769    0.4633     0.4904              0.0000
+     mnist       and lam2            fallback       20  0.0000       NaN        NaN              0.0000
+     mnist        or lam1               ESS_H       20  4.1613    4.1131     4.2095              0.0288
+     mnist        or lam1                 P_B       20  0.0779    0.0754     0.0803              0.0000
+     mnist        or lam1                 S_B       20  0.0957    0.0925     0.0989              0.0000
+     mnist        or lam1    honest_exclusion       20  0.5302    0.5261     0.5344              0.0000
+     mnist        or lam1 byzantine_admission       20  0.1215    0.1187     0.1243              0.0000
+     mnist        or lam1            fallback       20  0.0289    0.0268     0.0310              0.0000
+     mnist        or lam2               ESS_H       20  3.0562    3.0050     3.1074              0.0293
+     mnist        or lam2                 P_B       20  0.0625    0.0588     0.0662              0.0000
+     mnist        or lam2                 S_B       20  0.0680    0.0643     0.0717              0.0000
+     mnist        or lam2    honest_exclusion       20  0.5315    0.5278     0.5352              0.0000
+     mnist        or lam2 byzantine_admission       20  0.1363    0.1332     0.1394              0.0000
+     mnist        or lam2            fallback       20  0.0358    0.0336     0.0380              0.0000
+bloodmnist and - or, lam2               ESS_H       10  4.3957    4.3602     4.4312                 NaN
+     mnist and - or, lam2               ESS_H       20  4.1444    4.0884     4.2004                 NaN
+bloodmnist and - or, lam1               ESS_H       10  3.2063    3.1848     3.2279                 NaN
+     mnist and - or, lam1               ESS_H       20  3.0701    3.0155     3.1246                 NaN
+bloodmnist  memory in and               ESS_H       10  0.1195    0.1099     0.1291                 NaN
+     mnist  memory in and               ESS_H       20 -0.0308   -0.0514    -0.0101                 NaN
+bloodmnist   memory in or               ESS_H       10 -1.0698   -1.1058    -1.0338                 NaN
+     mnist   memory in or               ESS_H       20 -1.1051   -1.1359    -1.0743                 NaN
+bloodmnist and - or, lam2                 P_B       10 -0.0110   -0.0159    -0.0061                 NaN
+     mnist and - or, lam2                 P_B       20  0.0213    0.0163     0.0263                 NaN
+bloodmnist and - or, lam1                 P_B       10  0.0459    0.0434     0.0484                 NaN
+     mnist and - or, lam1                 P_B       20  0.0297    0.0264     0.0331                 NaN
+bloodmnist  memory in and                 P_B       10 -0.0354   -0.0370    -0.0338                 NaN
+     mnist  memory in and                 P_B       20 -0.0238   -0.0253    -0.0223                 NaN
+bloodmnist   memory in or                 P_B       10  0.0215    0.0163     0.0266                 NaN
+     mnist   memory in or                 P_B       20 -0.0154   -0.0182    -0.0126                 NaN
+bloodmnist and - or, lam2                 S_B       10  0.0920    0.0826     0.1015                 NaN
+     mnist and - or, lam2                 S_B       20  0.1408    0.1265     0.1551                 NaN
+bloodmnist and - or, lam1                 S_B       10  0.2515    0.2465     0.2566                 NaN
+     mnist and - or, lam1                 S_B       20  0.1815    0.1716     0.1913                 NaN
+bloodmnist  memory in and                 S_B       10 -0.1430   -0.1502    -0.1358                 NaN
+     mnist  memory in and                 S_B       20 -0.0684   -0.0758    -0.0610                 NaN
+bloodmnist   memory in or                 S_B       10  0.0166    0.0119     0.0213                 NaN
+     mnist   memory in or                 S_B       20 -0.0277   -0.0316    -0.0238                 NaN
+bloodmnist and - or, lam2    honest_exclusion       10 -0.4398   -0.4422    -0.4374                 NaN
+     mnist and - or, lam2    honest_exclusion       20 -0.4383   -0.4426    -0.4340                 NaN
+bloodmnist and - or, lam1    honest_exclusion       10 -0.4076   -0.4109    -0.4042                 NaN
+     mnist and - or, lam1    honest_exclusion       20 -0.4342   -0.4389    -0.4294                 NaN
+bloodmnist  memory in and    honest_exclusion       10 -0.0251   -0.0264    -0.0238                 NaN
+     mnist  memory in and    honest_exclusion       20 -0.0029   -0.0052    -0.0006                 NaN
+bloodmnist   memory in or    honest_exclusion       10  0.0071    0.0046     0.0096                 NaN
+     mnist   memory in or    honest_exclusion       20  0.0012   -0.0016     0.0040                 NaN
+bloodmnist and - or, lam2 byzantine_admission       10  0.3806    0.3686     0.3927                 NaN
+     mnist and - or, lam2 byzantine_admission       20  0.3406    0.3276     0.3536                 NaN
+bloodmnist and - or, lam1 byzantine_admission       10  0.3767    0.3686     0.3849                 NaN
+     mnist and - or, lam1 byzantine_admission       20  0.3328    0.3226     0.3430                 NaN
+bloodmnist  memory in and byzantine_admission       10  0.0150    0.0097     0.0203                 NaN
+     mnist  memory in and byzantine_admission       20  0.0225    0.0170     0.0281                 NaN
+bloodmnist   memory in or byzantine_admission       10  0.0111    0.0069     0.0153                 NaN
+     mnist   memory in or byzantine_admission       20  0.0148    0.0119     0.0176                 NaN
+bloodmnist and - or, lam2            fallback       10 -0.0070   -0.0081    -0.0060                 NaN
+     mnist and - or, lam2            fallback       20 -0.0358   -0.0380    -0.0336                 NaN
+bloodmnist and - or, lam1            fallback       10 -0.0038   -0.0046    -0.0031                 NaN
+     mnist and - or, lam1            fallback       20 -0.0289   -0.0310    -0.0268                 NaN
+bloodmnist  memory in and            fallback       10  0.0000       NaN        NaN                 NaN
+     mnist  memory in and            fallback       20  0.0000       NaN        NaN                 NaN
+bloodmnist   memory in or            fallback       10  0.0032    0.0021     0.0043                 NaN
+     mnist   memory in or            fallback       20  0.0069    0.0040     0.0099                 NaN
+
