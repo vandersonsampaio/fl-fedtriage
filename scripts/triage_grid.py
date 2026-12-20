@@ -27,6 +27,8 @@ The trigger backdoor (`backdoor_trigger`, target class 0, half of the attackers'
 is outside the default cells and is requested with `--attacks backdoor_trigger`; its outputs have
 an extra `asr` column with the attack success rate of every round.
 
+The attack "none" (`--attacks none`) runs a system without attack.
+
 Root variants (`--root_size`, `--root_client`, `--root_noise`): the root can be smaller, drawn from
 the training data of one honest client (an anchor client, which keeps its data) instead of the
 server validation set, or have a fraction of its labels replaced by a different random class. A
@@ -55,6 +57,7 @@ from src.triage.signals import (
 DATASETS = {
     "mnist": dict(n_classes=10, input_shape=(28, 28, 1)),
     "bloodmnist": dict(n_classes=8, input_shape=(28, 28, 3)),
+    "cifar10": dict(n_classes=10, input_shape=(32, 32, 3)),
     # E1 option 1: frozen ImageNet ResNet-18 features (scripts/extract_backbone_features.py);
     # logistic model only, the federated model is the linear head.
     "bloodmnist_r18": dict(n_classes=8, input_shape=(512,)),
@@ -92,6 +95,21 @@ CONFIGS: Dict[str, dict] = {
                      lam=2.0),
     "cos_temp_any": dict(signals=[SERVER_COSINE, TEMPORAL_COSINE], combine="any", b=0.5, weighting="uniform",
                          lam=2.0),
+    # Server cosine with a second signal that does not depend on the model: rule x memory.
+    "cos_dist_all": dict(signals=[SERVER_COSINE, NEG_MEDIAN_DISTANCE], combine="all", b=0.5,
+                        weighting="uniform", lam=2.0),
+    "cos_dist_all_lam1": dict(signals=[SERVER_COSINE, NEG_MEDIAN_DISTANCE], combine="all", b=0.5,
+                             weighting="uniform", lam=1.0),
+    "cos_dist_any": dict(signals=[SERVER_COSINE, NEG_MEDIAN_DISTANCE], combine="any", b=0.5,
+                        weighting="uniform", lam=2.0),
+    "cos_dist_any_lam1": dict(signals=[SERVER_COSINE, NEG_MEDIAN_DISTANCE], combine="any", b=0.5,
+                             weighting="uniform", lam=1.0),
+    "cos_temp_all": dict(signals=[SERVER_COSINE, TEMPORAL_COSINE], combine="all", b=0.5,
+                        weighting="uniform", lam=2.0),
+    "cos_temp_all_lam1": dict(signals=[SERVER_COSINE, TEMPORAL_COSINE], combine="all", b=0.5,
+                             weighting="uniform", lam=1.0),
+    "cos_temp_any_lam1": dict(signals=[SERVER_COSINE, TEMPORAL_COSINE], combine="any", b=0.5,
+                             weighting="uniform", lam=1.0),
     "cheap_any": dict(signals=[NEG_MEDIAN_DISTANCE, TEMPORAL_COSINE], combine="any", b=0.5, weighting="uniform",
                       lam=2.0),
     "cos_mad2": dict(signals=[SERVER_COSINE], threshold="mad", k=2.0, weighting="uniform", lam=2.0),
@@ -427,6 +445,9 @@ def run_job(dataset: str, system: str, alpha: float, attack: str, seed: int, rou
     root = make_root(participants, server_root, root_size, root_client, root_noise, n_classes, seed)
     common = dict(n_rounds=rounds, n_classes=n_classes, n_classes_data=n_classes, seed=seed,
                   model_type=model, input_shape=DATASETS[dataset]["input_shape"], server_steps=server_steps)
+    if model == "cnn":
+        import tensorflow as tf
+        tf.config.experimental.enable_op_determinism()
     t0 = time.time()
     learner = None
     pretrain = 0.0
@@ -506,6 +527,10 @@ def jobs(datasets: List[str], systems: List[str], seeds: List[int], rounds: int,
          instrument: bool = False) -> List[str]:
     lines = []
     base = 'CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 venv/bin/python -m scripts.triage_grid cell'
+    if model == "cnn":
+        # oneDNN is off by default on CPUs without AVX-512 and changes both the speed and the rounding.
+        base = base.replace("OMP_NUM_THREADS=2", "OMP_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 "
+                                                 "TF_NUM_INTEROP_THREADS=1 TF_ENABLE_ONEDNN_OPTS=1")
     tag = root_tag(root_size, root_client, root_noise) + steps_tag(server_steps)
     root_args = (f" --root_size {root_size}" + (f" --root_client {root_client}" if root_client is not None else "")
                  + (f" --root_noise {root_noise}" if root_noise else "")
@@ -541,7 +566,7 @@ def main():
     j.add_argument("--datasets", nargs="+", default=["mnist"], choices=sorted(DATASETS))
     j.add_argument("--systems", nargs="+", required=True, choices=SYSTEMS)
     j.add_argument("--seeds", type=int, nargs="+", required=True)
-    j.add_argument("--attacks", nargs="+", default=None, choices=ATTACKS + EXTRA_ATTACKS + ADAPTIVE_ATTACKS)
+    j.add_argument("--attacks", nargs="+", default=None, choices=ATTACKS + EXTRA_ATTACKS + ADAPTIVE_ATTACKS + ["none"])
     j.add_argument("--rounds", type=int, default=150)
     j.add_argument("--model", default="logistic", choices=["logistic", "cnn"])
     j.add_argument("--log", action="store_true")

@@ -261,10 +261,14 @@ class _CNNModel:
     `data_loader.py`, `exp*.py`) needed to change to gain CNN support.
 
     Keras's parameters (`model.get_weights()`, a list of per-layer arrays)
-    are flattened into a single sequence to form the flat vector;
-    `set_params` does the inverse using the `shapes`/`sizes` captured at
-    construction time (the architecture — and therefore the shapes — doesn't
-    change after creation).
+    are flattened into a single sequence to form the flat vector; the
+    inverse uses the `shapes`/`sizes` captured at construction time.
+
+    Every instance with the same configuration shares one compiled Keras
+    model per process (`_shared_cnn`): each keeps its own flat parameters and
+    loads them before any fit/predict, so memory does not grow with the number
+    of clients and rounds. The initial weights and the mini-batch order are
+    drawn from NumPy's global RNG, so the state of that RNG determines the run.
     """
 
     def __init__(
@@ -289,33 +293,38 @@ class _CNNModel:
         self.n_epochs = n_epochs
         self.batch_size = batch_size
 
-        self._model = self._build()
-        weights = self._model.get_weights()
+        self._keras, self._sgd = _shared_cnn(tuple(input_shape), n_classes, lr)
+        weights = self._keras.get_weights()
         self._shapes = [w.shape for w in weights]
         self._sizes = [int(w.size) for w in weights]
+        self._params: Optional[np.ndarray] = None  # drawn on first use, see `params`
 
-    def _build(self):
-        # Local import: keeps the cost of importing TensorFlow (heavy) scoped
-        # to callers that actually use model_type='cnn' — the rest of the
-        # module (used by the whole test/experiment suite with
-        # `_LogisticModel`) doesn't pay that cost.
-        from tensorflow import keras
+    @property
+    def _model(self):
+        """The shared Keras model, loaded with this instance's parameters."""
+        self._keras.set_weights(self._unflatten(self.params))
+        return self._keras
 
-        model = keras.Sequential([
-            keras.layers.Input(shape=self.input_shape),
-            keras.layers.Conv2D(8, 3, activation="relu", padding="same"),
-            keras.layers.MaxPooling2D(2),
-            keras.layers.Conv2D(16, 3, activation="relu", padding="same"),
-            keras.layers.MaxPooling2D(2),
-            keras.layers.Flatten(),
-            keras.layers.Dense(32, activation="relu"),
-            keras.layers.Dense(self.n_classes, activation="softmax"),
-        ])
-        model.compile(
-            optimizer=keras.optimizers.SGD(learning_rate=self.lr),
-            loss="sparse_categorical_crossentropy",
-        )
-        return model
+    def _initial_params(self) -> np.ndarray:
+        """Keras' default initialization (Glorot-uniform kernels, zero biases)."""
+        out = []
+        for shape in self._shapes:
+            if len(shape) == 1:
+                out.append(np.zeros(shape))
+                continue
+            receptive = int(np.prod(shape[:-2]))
+            fan_in, fan_out = receptive * shape[-2], receptive * shape[-1]
+            limit = np.sqrt(6.0 / (fan_in + fan_out))
+            out.append(np.random.uniform(-limit, limit, size=shape).astype(np.float32))
+        return np.concatenate([w.ravel() for w in out]).astype(np.float64)
+
+    def _unflatten(self, params: np.ndarray) -> List[np.ndarray]:
+        weights = []
+        offset = 0
+        for shape, size in zip(self._shapes, self._sizes):
+            weights.append(params[offset : offset + size].reshape(shape).astype("float32"))
+            offset += size
+        return weights
 
     def _reshape(self, X: np.ndarray) -> np.ndarray:
         return X.reshape((-1,) + self.input_shape).astype("float32")
@@ -337,25 +346,68 @@ class _CNNModel:
         """Train locally and return the parameter delta — same contract as
         `_LogisticModel.fit`."""
         p0 = self.params
-        self._model.fit(
-            self._reshape(X), y.astype("int32"),
-            epochs=self.n_epochs, batch_size=self.batch_size, verbose=0,
-        )
-        return self.params - p0
+        model = self._model
+        X, y = self._reshape(X), y.astype("int32")
+        order = np.stack([np.random.permutation(len(X)) for _ in range(self.n_epochs)])
+        self._sgd(X, y, order, self.batch_size)
+        self._params = np.concatenate([w.ravel() for w in model.get_weights()]).astype(np.float64)
+        return self._params - p0
 
-    # -- state management ----------------------------------------------------
+    # -- parameter access --------------------------------------------------
 
     def set_params(self, params: np.ndarray) -> None:
-        weights = []
-        offset = 0
-        for shape, size in zip(self._shapes, self._sizes):
-            weights.append(params[offset : offset + size].reshape(shape).astype("float32"))
-            offset += size
-        self._model.set_weights(weights)
+        self._params = np.asarray(params, dtype=np.float64).copy()
 
     @property
     def params(self) -> np.ndarray:
-        return np.concatenate([w.flatten() for w in self._model.get_weights()]).astype(np.float64)
+        if self._params is None:
+            self._params = self._initial_params()
+        return self._params.copy()
+
+
+_SHARED_CNN: Dict[Tuple, object] = {}
+
+
+def _shared_cnn(input_shape: Tuple[int, int, int], n_classes: int, lr: float):
+    """The Keras model used by every `_CNNModel` with this configuration and
+    the function that trains it, built once per process. `sgd(X, y, order,
+    batch_size)` runs one epoch of mini-batch SGD per row of `order` (the
+    sample order of that epoch), with the same result as `model.fit`."""
+    key = (input_shape, n_classes, lr)
+    if key not in _SHARED_CNN:
+        # Local import: only model_type='cnn' pays the cost of TensorFlow.
+        import tensorflow as tf
+        from tensorflow import keras
+
+        model = keras.Sequential([
+            keras.layers.Input(shape=input_shape),
+            keras.layers.Conv2D(8, 3, activation="relu", padding="same"),
+            keras.layers.MaxPooling2D(2),
+            keras.layers.Conv2D(16, 3, activation="relu", padding="same"),
+            keras.layers.MaxPooling2D(2),
+            keras.layers.Flatten(),
+            keras.layers.Dense(32, activation="relu"),
+            keras.layers.Dense(n_classes, activation="softmax"),
+        ])
+
+        @tf.function(input_signature=[
+            tf.TensorSpec((None,) + input_shape, tf.float32), tf.TensorSpec((None,), tf.int32),
+            tf.TensorSpec((None, None), tf.int64), tf.TensorSpec((), tf.int32),
+        ])
+        def sgd(X, y, order, batch_size):
+            variables = model.trainable_variables
+            for epoch in tf.range(tf.shape(order)[0]):
+                for start in tf.range(0, tf.shape(order)[1], batch_size):
+                    idx = order[epoch, start : start + batch_size]
+                    with tf.GradientTape() as tape:
+                        proba = model(tf.gather(X, idx), training=True)
+                        loss = tf.reduce_mean(
+                            keras.losses.sparse_categorical_crossentropy(tf.gather(y, idx), proba))
+                    for v, g in zip(variables, tape.gradient(loss, variables)):
+                        v.assign_sub(lr * g)
+
+        _SHARED_CNN[key] = (model, sgd)
+    return _SHARED_CNN[key]
 
 
 # ---------------------------------------------------------------------------
