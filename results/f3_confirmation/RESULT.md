@@ -66,7 +66,7 @@ The best single signal was `cos_bin`.
 - **Equivalence within ±1 p.p. is not shown.** The upper end of the interval is above +1 p.p., which means `tri_all` may be better than `cos_bin` by more than the margin.
 - **Why the two readings differ.** The preregistration names the hypothesis as non-inferiority (§4) but names the procedure as a TOST (§5). This mismatch was there before the run. The verdict above follows the hypothesis, and this table reports both readings.
 
-Per cell against `cos_bin`: 7 wins, 8 ties, 4 losses. The losses are `label_flipping` at all three α (−2.3 to −5.7) and `gaussian_noise` at α = 0.05 (−2.0).
+Per cell against `cos_bin`: 7 wins, 8 ties, 4 losses. The losses are `label_flipping` at all three α (−2.3 to −5.7) and `sign_flipping` at α = 0.5 (−0.7). `gaussian_noise` at α = 0.05 (−2.0) is a tie, with a standard error of 2.1 (`compare_mnist_cells.csv`).
 
 ## 4. Secondary hypotheses (BloodMNIST, H = 250, root `@r20`)
 
