@@ -1,0 +1,11 @@
+4409ed2ea5949d2db392ecf4d7500cb069665a28aa8baa4ff7105dcd844e4210  results/f3_lam1/ADDENDUM.md  # frozen 2026-11-25 13:56:26 -0300, before any lambda = 1 run on seeds 62-71
+f6d91ad933454eaa821e3a27b5e14d641b8cc0f7f4ec134fcc0c7269cf9a514f  results/f3_lam1/jobs.txt
+eaf0003b8970709e0280c9f43f291eb708c602af5c32b8406cb141fba94c4989  scripts/triage_grid.py
+d0a2943aafe055d7503fe35addbbd78eaab8181ab8e932301ce9d0d8c2b3c3bc  scripts/f3_lam1_analysis.py
+5a7f9a19abbb07bdcefebe74b92c04e5160a503ac9743497fac0574b1b4c070b  src/triage/rule.py
+b7f512b5397c1f35293d647c8c4ebffc061bcb72a661c7e85b260debb57eaf88  src/triage/signals.py
+a116274ef91f3cf6ff79f1654fc353da664e1a2b1df9d75887bfa5d1657e57e5  src/triage/learner.py
+cea89196d8948fe59ad15106faabdcdb361decfbb6ded88c3bf78c9f3a05f1e2  results/f3_lam1/start.sh
+29acfcd96be7eff473334e1431ea1d59315ab2ac71cc3dc12b673df43c49bc57  results/f3_lam1/job.sh
+f59fe1b4d95c95dfd84e4ee12e8474eaf6f8d841c2e8c7783638870b836165a4  results/f3_lam1/pending.py
+1519041170dda95f70c7f0699b18f129cdf78a3954518617cc6bf7a3c9d51dfb  results/f3_lam1/repro/repro_check.txt

@@ -1,0 +1,12 @@
+bloodmnist cos_bin_lam1 a0.05_sign_flipping_seed70.csv: rounds 40, max|d| = 0 (match) vs results/f3_cos_lam1; s/round (this run, 10 in parallel, vs reference job) 0.46 vs 0.45 (x1.03); rounds log 40
+bloodmnist sr_bin a0.5_label_flipping_seed65.csv: rounds 40, max|d| = 0 (match) vs results/f3_confirmation; s/round (this run, 10 in parallel, vs reference job) 6.14 vs 8.19 (x0.75); rounds log 40
+bloodmnist sr_bin_lam1 a0.1_gaussian_noise_seed64.csv: rounds 40, max|d| = 0 (match) vs results/p3_mechanisms/repro/plain; s/round (this run, 10 in parallel, vs reference job) 6.09 vs 6.10 (x1.00); rounds log 40
+bloodmnist tri_all a0.1_trim_attack_seed62.csv: rounds 40, max|d| = 0 (match) vs results/f3_confirmation; s/round (this run, 10 in parallel, vs reference job) 6.09 vs 11.14 (x0.55); rounds log 40
+mnist cos_bin a0.05_krum_collusion_seed71.csv: rounds 40, max|d| = 0 (match) vs results/f3_confirmation; s/round (this run, 10 in parallel, vs reference job) 1.29 vs 1.61 (x0.80); rounds log 40
+mnist sr_bin a0.1_gaussian_noise_seed67.csv: rounds 40, max|d| = 0 (match) vs results/f3_confirmation; s/round (this run, 10 in parallel, vs reference job) 6.39 vs 8.42 (x0.76); rounds log 40
+mnist tri_all_lam1 a0.5_fltrust_aligned_seed63.csv: rounds 40, max|d| = 0 (match) vs results/f3_lam1; s/round (this run, 10 in parallel, vs reference job) 6.32 vs 5.65 (x1.12); rounds log 40
+mnist tri_any_lam1 a0.5_sign_flipping_seed66.csv: rounds 40, max|d| = 0 (match) vs results/p3_mechanisms/repro/plain; s/round (this run, 10 in parallel, vs reference job) 6.35 vs 6.41 (x0.99); rounds log 40
+ALL MATCH
+resume check .csv: shape (40, 13) identical to the uninterrupted instrumented run
+resume check .rounds.csv.gz: shape (40, 16) identical to the uninterrupted instrumented run
+resume check .log.csv.gz: shape (400, 17) identical to the uninterrupted instrumented run

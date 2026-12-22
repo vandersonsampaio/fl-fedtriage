@@ -1,0 +1,8 @@
+comparative runs: 9180 files; status != ok: 0
+dataset     protocol
+bloodmnist  F3          3070
+            F4          1520
+mnist       F3          3070
+            F4          1520
+backdoor_trigger runs: 480; seeds [np.int64(72), np.int64(73), np.int64(74), np.int64(75), np.int64(76)]
+mechanisms: max |recomputed - p3_final arm_overall| = 8.88e-16 over 224 arm levels

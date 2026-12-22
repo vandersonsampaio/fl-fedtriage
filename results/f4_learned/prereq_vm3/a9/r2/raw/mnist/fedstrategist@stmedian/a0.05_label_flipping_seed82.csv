@@ -1,0 +1,7 @@
+dataset,model,system,alpha,attack_type,seed,round,accuracy,sec,server_steps,server_sec,pretrain_sec
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,1,0.5245000000000001,193.91383981704712,median,0.12608352908864617,188.54343724250793
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,2,0.5488999999999999,193.91383981704712,median,0.1265256442129612,188.54343724250793
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,3,0.5659000000000001,193.91383981704712,median,0.11642025806941092,188.54343724250793
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,4,0.5828999999999999,193.91383981704712,median,0.1196202791761607,188.54343724250793
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,5,0.632,193.91383981704712,median,0.13921142974868417,188.54343724250793
+mnist,logistic,fedstrategist@stmedian,0.05,label_flipping,82,6,0.6851,193.91383981704712,median,0.14502643095329404,188.54343724250793

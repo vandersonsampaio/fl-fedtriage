@@ -1,0 +1,62 @@
+# Memory ablation on the F3 grid: tri_all (lam = 2) - tri_all_lam1 (lam = 1)
+
+| dataset, horizon | lam 2 | lam 1 | difference (p.p.) | CI95 | seeds won | Wilcoxon two-sided p |
+|---|---|---|---|---|---|---|
+| bloodmnist H=250 (primary) | 0.6467 | 0.6038 | +4.29 | [+3.87; +4.72] | 10/10 | 0.0020 |
+| bloodmnist H=150 | 0.6292 | 0.5820 | +4.72 | [+4.16; +5.27] | 10/10 | 0.0020 |
+| bloodmnist H=300 | 0.6463 | 0.6015 | +4.48 | [+4.10; +4.85] | 10/10 | 0.0020 |
+| mnist H=150 (primary) | 0.8853 | 0.8557 | +2.96 | [+2.41; +3.50] | 10/10 | 0.0020 |
+
+Per cell (difference beyond 2 standard errors over seeds; descriptive):
+
+outcome             lam1 better  lam2 better  tie
+dataset    horizon                               
+bloodmnist 150                2            9    8
+           250                0            9   10
+           300                1           11    7
+mnist      150                0           11    8
+
+ alpha      attack_type  mean  sem     outcome    dataset  horizon
+  0.05   gaussian_noise 24.55 1.95 lam2 better bloodmnist      250
+  0.05   krum_collusion  0.68 0.24 lam2 better bloodmnist      250
+  0.10   gaussian_noise 13.86 1.10 lam2 better bloodmnist      250
+  0.10   krum_collusion  0.19 0.07 lam2 better bloodmnist      250
+  0.10   label_flipping  5.88 1.02 lam2 better bloodmnist      250
+  0.10    sign_flipping  2.04 0.20 lam2 better bloodmnist      250
+  0.10      trim_attack  8.95 0.92 lam2 better bloodmnist      250
+  0.50   gaussian_noise 19.68 1.10 lam2 better bloodmnist      250
+  0.50      trim_attack  1.84 0.42 lam2 better bloodmnist      250
+  0.05   gaussian_noise 30.90 2.02 lam2 better bloodmnist      150
+  0.05    sign_flipping  0.75 0.27 lam2 better bloodmnist      150
+  0.10   gaussian_noise 14.78 1.63 lam2 better bloodmnist      150
+  0.10   krum_collusion  0.12 0.02 lam2 better bloodmnist      150
+  0.10   label_flipping  3.10 0.55 lam2 better bloodmnist      150
+  0.10    sign_flipping  2.79 0.44 lam2 better bloodmnist      150
+  0.10      trim_attack  8.03 1.97 lam2 better bloodmnist      150
+  0.50  fltrust_aligned -2.46 0.62 lam1 better bloodmnist      150
+  0.50   gaussian_noise 27.73 1.47 lam2 better bloodmnist      150
+  0.50    sign_flipping -1.09 0.38 lam1 better bloodmnist      150
+  0.50      trim_attack  1.40 0.45 lam2 better bloodmnist      150
+  0.05   gaussian_noise 26.81 1.30 lam2 better bloodmnist      300
+  0.05   krum_collusion  0.61 0.19 lam2 better bloodmnist      300
+  0.05   label_flipping  0.50 0.22 lam2 better bloodmnist      300
+  0.05      trim_attack  3.88 1.16 lam2 better bloodmnist      300
+  0.10   gaussian_noise 10.72 0.74 lam2 better bloodmnist      300
+  0.10   krum_collusion  0.21 0.03 lam2 better bloodmnist      300
+  0.10   label_flipping  9.56 0.98 lam2 better bloodmnist      300
+  0.10    sign_flipping  2.89 0.75 lam2 better bloodmnist      300
+  0.10      trim_attack  9.75 1.98 lam2 better bloodmnist      300
+  0.50   gaussian_noise 20.92 1.16 lam2 better bloodmnist      300
+  0.50 low_mag_backdoor -0.90 0.41 lam1 better bloodmnist      300
+  0.50      trim_attack  2.27 0.43 lam2 better bloodmnist      300
+  0.05   gaussian_noise 10.83 1.79 lam2 better      mnist      150
+  0.05   krum_collusion  0.14 0.05 lam2 better      mnist      150
+  0.05    sign_flipping  8.79 0.36 lam2 better      mnist      150
+  0.05      trim_attack  9.64 2.01 lam2 better      mnist      150
+  0.10   gaussian_noise  8.92 1.54 lam2 better      mnist      150
+  0.10   krum_collusion  0.02 0.01 lam2 better      mnist      150
+  0.10   label_flipping  3.16 0.24 lam2 better      mnist      150
+  0.10    sign_flipping  1.02 0.17 lam2 better      mnist      150
+  0.50   gaussian_noise 10.20 0.54 lam2 better      mnist      150
+  0.50    sign_flipping  0.38 0.13 lam2 better      mnist      150
+  0.50      trim_attack  1.92 0.46 lam2 better      mnist      150

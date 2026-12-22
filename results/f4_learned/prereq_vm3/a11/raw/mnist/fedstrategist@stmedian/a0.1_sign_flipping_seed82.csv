@@ -1,0 +1,11 @@
+dataset,model,system,alpha,attack_type,seed,round,accuracy,sec,server_steps,server_sec,pretrain_sec
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,1,0.4998,204.44818663597107,median,0.15024756826460361,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,2,0.5241,204.44818663597107,median,0.1383891669102013,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,3,0.49490000000000006,204.44818663597107,median,0.13500354485586286,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,4,0.458,204.44818663597107,median,0.14226341573521495,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,5,0.667,204.44818663597107,median,0.14527800818905234,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,6,0.5284000000000001,204.44818663597107,median,0.149730219040066,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,7,0.6403,204.44818663597107,median,0.14516162406653166,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,8,0.6192,204.44818663597107,median,0.15695793111808598,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,9,0.5446000000000001,204.44818663597107,median,0.14920687023550272,195.09159302711487
+mnist,logistic,fedstrategist@stmedian,0.1,sign_flipping,82,10,0.47169999999999995,204.44818663597107,median,0.14281722996383905,195.09159302711487

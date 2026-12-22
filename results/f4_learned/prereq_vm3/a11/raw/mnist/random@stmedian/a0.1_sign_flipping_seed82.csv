@@ -1,0 +1,11 @@
+dataset,model,system,alpha,attack_type,seed,round,accuracy,sec,server_steps,server_sec,pretrain_sec
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,1,0.36179999999999995,11.965102672576904,median,0.14111455506645143,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,2,0.44289999999999996,11.965102672576904,median,0.15098995715379715,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,3,0.5164,11.965102672576904,median,0.15123534598387778,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,4,0.5388,11.965102672576904,median,0.15001241606660187,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,5,0.5448999999999999,11.965102672576904,median,0.15055180876515806,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,6,0.6197999999999999,11.965102672576904,median,0.5035351538099349,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,7,0.6785,11.965102672576904,median,0.15568956173956394,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,8,0.712,11.965102672576904,median,0.1579644011799246,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,9,0.712,11.965102672576904,median,0.15417654276825488,0.0
+mnist,logistic,random@stmedian,0.1,sign_flipping,82,10,0.712,11.965102672576904,median,0.1550901618320495,0.0

@@ -1,0 +1,18 @@
+job 1 rc=0 640s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_all --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 3 rc=0 641s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_any --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 4 rc=0 641s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_any_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 2 rc=0 644s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_all_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 6 rc=0 678s python -m scripts.triage_grid cell --dataset mnist --system tri_all_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 5 rc=0 681s python -m scripts.triage_grid cell --dataset mnist --system tri_all --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 10 rc=0 627s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_all_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 9 rc=0 632s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_all --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 11 rc=0 631s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_any --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 12 rc=0 632s python -m scripts.triage_grid cell --dataset bloodmnist --system tri_any_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 8 rc=0 677s python -m scripts.triage_grid cell --dataset mnist --system tri_any_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 7 rc=0 680s python -m scripts.triage_grid cell --dataset mnist --system tri_any --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run1 --model logistic --instrument
+job 13 rc=0 660s python -m scripts.triage_grid cell --dataset mnist --system tri_all --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 14 rc=0 660s python -m scripts.triage_grid cell --dataset mnist --system tri_all_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 15 rc=0 660s python -m scripts.triage_grid cell --dataset mnist --system tri_any --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+job 16 rc=0 657s python -m scripts.triage_grid cell --dataset mnist --system tri_any_lam1 --alpha 0.1 --attack gaussian_noise --seed 72 --rounds 40 --out results/p3_and_or_confirmation/pilot/run2 --model logistic --instrument
+wall 1970s
+joblib==1.5.3

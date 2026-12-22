@@ -23,9 +23,23 @@ import logging
 import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
+
+
+def seed_everything(seed: int) -> None:
+    """Seeds every global RNG a run can touch: Python, NumPy and, when TensorFlow is
+    installed, TensorFlow/Keras (weight initialization, shuffling, dropout)."""
+    import random
+
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        from tensorflow import keras
+    except ImportError:
+        return
+    keras.utils.set_random_seed(seed)
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +120,7 @@ class RoundResult:
     per_participant_accuracy: Dict[str, float]
     trust_scores: Optional[Dict[str, float]] = None
     n_accepted: Optional[int] = None  # clients with trust_score > 0 (FLTrust)
+    attack_success_rate: Optional[float] = None  # backdoor attacks only
 
 
 # ---------------------------------------------------------------------------
@@ -246,10 +261,14 @@ class _CNNModel:
     `data_loader.py`, `exp*.py`) needed to change to gain CNN support.
 
     Keras's parameters (`model.get_weights()`, a list of per-layer arrays)
-    are flattened into a single sequence to form the flat vector;
-    `set_params` does the inverse using the `shapes`/`sizes` captured at
-    construction time (the architecture — and therefore the shapes — doesn't
-    change after creation).
+    are flattened into a single sequence to form the flat vector; the
+    inverse uses the `shapes`/`sizes` captured at construction time.
+
+    Every instance with the same configuration shares one compiled Keras
+    model per process (`_shared_cnn`): each keeps its own flat parameters and
+    loads them before any fit/predict, so memory does not grow with the number
+    of clients and rounds. The initial weights and the mini-batch order are
+    drawn from NumPy's global RNG, so the state of that RNG determines the run.
     """
 
     def __init__(
@@ -274,33 +293,38 @@ class _CNNModel:
         self.n_epochs = n_epochs
         self.batch_size = batch_size
 
-        self._model = self._build()
-        weights = self._model.get_weights()
+        self._keras, self._sgd = _shared_cnn(tuple(input_shape), n_classes, lr)
+        weights = self._keras.get_weights()
         self._shapes = [w.shape for w in weights]
         self._sizes = [int(w.size) for w in weights]
+        self._params: Optional[np.ndarray] = None  # drawn on first use, see `params`
 
-    def _build(self):
-        # Local import: keeps the cost of importing TensorFlow (heavy) scoped
-        # to callers that actually use model_type='cnn' — the rest of the
-        # module (used by the whole test/experiment suite with
-        # `_LogisticModel`) doesn't pay that cost.
-        from tensorflow import keras
+    @property
+    def _model(self):
+        """The shared Keras model, loaded with this instance's parameters."""
+        self._keras.set_weights(self._unflatten(self.params))
+        return self._keras
 
-        model = keras.Sequential([
-            keras.layers.Input(shape=self.input_shape),
-            keras.layers.Conv2D(8, 3, activation="relu", padding="same"),
-            keras.layers.MaxPooling2D(2),
-            keras.layers.Conv2D(16, 3, activation="relu", padding="same"),
-            keras.layers.MaxPooling2D(2),
-            keras.layers.Flatten(),
-            keras.layers.Dense(32, activation="relu"),
-            keras.layers.Dense(self.n_classes, activation="softmax"),
-        ])
-        model.compile(
-            optimizer=keras.optimizers.SGD(learning_rate=self.lr),
-            loss="sparse_categorical_crossentropy",
-        )
-        return model
+    def _initial_params(self) -> np.ndarray:
+        """Keras' default initialization (Glorot-uniform kernels, zero biases)."""
+        out = []
+        for shape in self._shapes:
+            if len(shape) == 1:
+                out.append(np.zeros(shape))
+                continue
+            receptive = int(np.prod(shape[:-2]))
+            fan_in, fan_out = receptive * shape[-2], receptive * shape[-1]
+            limit = np.sqrt(6.0 / (fan_in + fan_out))
+            out.append(np.random.uniform(-limit, limit, size=shape).astype(np.float32))
+        return np.concatenate([w.ravel() for w in out]).astype(np.float64)
+
+    def _unflatten(self, params: np.ndarray) -> List[np.ndarray]:
+        weights = []
+        offset = 0
+        for shape, size in zip(self._shapes, self._sizes):
+            weights.append(params[offset : offset + size].reshape(shape).astype("float32"))
+            offset += size
+        return weights
 
     def _reshape(self, X: np.ndarray) -> np.ndarray:
         return X.reshape((-1,) + self.input_shape).astype("float32")
@@ -322,25 +346,68 @@ class _CNNModel:
         """Train locally and return the parameter delta — same contract as
         `_LogisticModel.fit`."""
         p0 = self.params
-        self._model.fit(
-            self._reshape(X), y.astype("int32"),
-            epochs=self.n_epochs, batch_size=self.batch_size, verbose=0,
-        )
-        return self.params - p0
+        model = self._model
+        X, y = self._reshape(X), y.astype("int32")
+        order = np.stack([np.random.permutation(len(X)) for _ in range(self.n_epochs)])
+        self._sgd(X, y, order, self.batch_size)
+        self._params = np.concatenate([w.ravel() for w in model.get_weights()]).astype(np.float64)
+        return self._params - p0
 
-    # -- state management ----------------------------------------------------
+    # -- parameter access --------------------------------------------------
 
     def set_params(self, params: np.ndarray) -> None:
-        weights = []
-        offset = 0
-        for shape, size in zip(self._shapes, self._sizes):
-            weights.append(params[offset : offset + size].reshape(shape).astype("float32"))
-            offset += size
-        self._model.set_weights(weights)
+        self._params = np.asarray(params, dtype=np.float64).copy()
 
     @property
     def params(self) -> np.ndarray:
-        return np.concatenate([w.flatten() for w in self._model.get_weights()]).astype(np.float64)
+        if self._params is None:
+            self._params = self._initial_params()
+        return self._params.copy()
+
+
+_SHARED_CNN: Dict[Tuple, object] = {}
+
+
+def _shared_cnn(input_shape: Tuple[int, int, int], n_classes: int, lr: float):
+    """The Keras model used by every `_CNNModel` with this configuration and
+    the function that trains it, built once per process. `sgd(X, y, order,
+    batch_size)` runs one epoch of mini-batch SGD per row of `order` (the
+    sample order of that epoch), with the same result as `model.fit`."""
+    key = (input_shape, n_classes, lr)
+    if key not in _SHARED_CNN:
+        # Local import: only model_type='cnn' pays the cost of TensorFlow.
+        import tensorflow as tf
+        from tensorflow import keras
+
+        model = keras.Sequential([
+            keras.layers.Input(shape=input_shape),
+            keras.layers.Conv2D(8, 3, activation="relu", padding="same"),
+            keras.layers.MaxPooling2D(2),
+            keras.layers.Conv2D(16, 3, activation="relu", padding="same"),
+            keras.layers.MaxPooling2D(2),
+            keras.layers.Flatten(),
+            keras.layers.Dense(32, activation="relu"),
+            keras.layers.Dense(n_classes, activation="softmax"),
+        ])
+
+        @tf.function(input_signature=[
+            tf.TensorSpec((None,) + input_shape, tf.float32), tf.TensorSpec((None,), tf.int32),
+            tf.TensorSpec((None, None), tf.int64), tf.TensorSpec((), tf.int32),
+        ])
+        def sgd(X, y, order, batch_size):
+            variables = model.trainable_variables
+            for epoch in tf.range(tf.shape(order)[0]):
+                for start in tf.range(0, tf.shape(order)[1], batch_size):
+                    idx = order[epoch, start : start + batch_size]
+                    with tf.GradientTape() as tape:
+                        proba = model(tf.gather(X, idx), training=True)
+                        loss = tf.reduce_mean(
+                            keras.losses.sparse_categorical_crossentropy(tf.gather(y, idx), proba))
+                    for v, g in zip(variables, tape.gradient(loss, variables)):
+                        v.assign_sub(lr * g)
+
+        _SHARED_CNN[key] = (model, sgd)
+    return _SHARED_CNN[key]
 
 
 # ---------------------------------------------------------------------------
@@ -501,7 +568,11 @@ class FederatedLearner:
         root_fraction: float = 0.05,
         model_type: str = "logistic",
         input_shape: Optional[Tuple[int, int, int]] = None,
+        seed: Optional[int] = None,
+        server_steps: Union[str, int] = "native",
     ) -> None:
+        if seed is not None:
+            seed_everything(seed)
         if aggregation not in _STRATEGIES:
             raise ValueError(
                 f"Unknown aggregation {aggregation!r}. "
@@ -518,9 +589,15 @@ class FederatedLearner:
         self.local_lr = local_lr
         self.local_epochs = local_epochs
         self.local_batch_size = local_batch_size
+        if server_steps not in ("native", "median") and not (
+            str(server_steps).isdigit() and int(server_steps) > 0
+        ):
+            raise ValueError(f"server_steps must be 'native', 'median' or a positive int, got {server_steps!r}")
+        self.server_steps = server_steps
         self.root_fraction = root_fraction
         self.model_type = model_type
         self.input_shape = input_shape
+        self.seed = seed
 
         self._strategy: AggregationStrategy = _STRATEGIES[aggregation]()
         self._global_params: Optional[np.ndarray] = None  # flat param vector
@@ -580,6 +657,7 @@ class FederatedLearner:
 
         for round_num in range(self.n_rounds):
             result = self._run_round(round_num + 1, participants, root_data)
+            self._after_round(result, participants)
             self.history.append(result)
 
             if verbose:
@@ -615,7 +693,7 @@ class FederatedLearner:
         agg_kwargs: Dict = {}
         if self.aggregation == "fltrust":
             server_model = self._make_model(participants[0].n_features)
-            server_delta = server_model.fit(root_data["X"], root_data["y"])  # type: ignore[index]
+            server_delta = self._fit_server(server_model, root_data, participants)  # type: ignore[arg-type]
             agg_kwargs["server_update"] = server_delta
         else:
             agg_kwargs["sample_sizes"] = [p.n_train for p in participants]
@@ -644,6 +722,9 @@ class FederatedLearner:
             n_accepted=n_accepted,
         )
 
+    def _after_round(self, result: RoundResult, participants: List[ParticipantData]) -> None:
+        """Hook called after every round with the global model already updated."""
+
     def _instantiate_model(self, n_features: int):
         """Build a NEW model (default initial weights), without applying
         `self._global_params` — used by `_make_model` (which applies the
@@ -666,6 +747,28 @@ class FederatedLearner:
             n_epochs=self.local_epochs,
             batch_size=self.local_batch_size,
         )
+
+    def _server_step_count(self, participants: List[ParticipantData]) -> Optional[int]:
+        """SGD steps of the server fit; None for the epoch-based path."""
+        if self.server_steps == "native":
+            return None
+        if self.server_steps == "median":
+            per_client = [int(np.ceil(p.n_train / self.local_batch_size)) * self.local_epochs
+                          for p in participants]
+            return int(np.median(per_client))
+        return int(self.server_steps)
+
+    def _fit_server(self, model, root: Dict[str, np.ndarray],
+                    participants: List[ParticipantData]) -> np.ndarray:
+        """The server's root-data update, from `model` already set to the global params.
+        Native: `model.fit` on the root (epochs). Otherwise: `steps` mini-batches drawn
+        from the root and one pass."""
+        steps = self._server_step_count(participants)
+        if steps is None:
+            return model.fit(root["X"], root["y"])
+        idx = np.random.randint(0, len(root["y"]), steps * self.local_batch_size)
+        model.n_epochs = 1
+        return model.fit(root["X"][idx], root["y"][idx])
 
     def _make_model(self, n_features: int):
         """Instantiate a local model seeded with the current global params."""

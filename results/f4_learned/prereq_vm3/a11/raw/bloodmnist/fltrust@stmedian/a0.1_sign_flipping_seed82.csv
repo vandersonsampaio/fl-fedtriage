@@ -1,0 +1,11 @@
+dataset,model,system,alpha,attack_type,seed,round,accuracy,sec,server_steps,server_sec,pretrain_sec
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,1,0.3633514057251973,2.760493516921997,median,0.03487499803304672,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,2,0.3729962661756432,2.760493516921997,median,0.03574145399034023,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,3,0.3618902698924181,2.760493516921997,median,0.03559770714491606,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,4,0.1841602305082434,2.760493516921997,median,0.034718762850388885,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,5,0.3501952159309839,2.760493516921997,median,0.034703249111771584,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,6,0.20287112338669805,2.760493516921997,median,0.034851222997531295,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,7,0.3510732613847544,2.760493516921997,median,0.03495662030763924,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,8,0.1657425877619218,2.760493516921997,median,0.04379729391075671,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,9,0.34581095596133193,2.760493516921997,median,0.043888682033866644,0.0
+bloodmnist,logistic,fltrust@stmedian,0.1,sign_flipping,82,10,0.16486624725078,2.760493516921997,median,0.04372415388934314,0.0

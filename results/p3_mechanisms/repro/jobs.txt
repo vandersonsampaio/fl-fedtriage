@@ -1,0 +1,10 @@
+--dataset bloodmnist --system tri_all --alpha 0.1 --attack trim_attack --seed 62 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset bloodmnist --system sr_bin --alpha 0.5 --attack label_flipping --seed 65 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset bloodmnist --system cos_bin_lam1 --alpha 0.05 --attack sign_flipping --seed 70 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset mnist --system tri_all_lam1 --alpha 0.5 --attack fltrust_aligned --seed 63 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset mnist --system sr_bin --alpha 0.1 --attack gaussian_noise --seed 67 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset mnist --system cos_bin --alpha 0.05 --attack krum_collusion --seed 71 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset bloodmnist --system sr_bin_lam1 --alpha 0.1 --attack gaussian_noise --seed 64 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset bloodmnist --system sr_bin_lam1 --alpha 0.1 --attack gaussian_noise --seed 64 --rounds 40 --out results/p3_mechanisms/repro/plain
+--dataset mnist --system tri_any_lam1 --alpha 0.5 --attack sign_flipping --seed 66 --rounds 40 --out results/p3_mechanisms/repro/inst --instrument
+--dataset mnist --system tri_any_lam1 --alpha 0.5 --attack sign_flipping --seed 66 --rounds 40 --out results/p3_mechanisms/repro/plain

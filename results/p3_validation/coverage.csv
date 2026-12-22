@@ -1,0 +1,91 @@
+dataset,protocol,defense,expected,found,missing,note
+bloodmnist,F3,ceiling_fedavg10,30,30,0.0,"no-attack FedAvg ceiling: 3 alphas x 10 seeds, context only"
+bloodmnist,F3,clustering,190,190,0.0,complete
+bloodmnist,F3,cos_bin,190,190,0.0,complete
+bloodmnist,F3,cos_bin@r20,190,190,0.0,complete
+bloodmnist,F3,cosserver_only,190,190,0.0,complete
+bloodmnist,F3,cosserver_only@r20,190,190,0.0,complete
+bloodmnist,F3,fedavg,190,190,0.0,complete
+bloodmnist,F3,flame,190,190,0.0,complete
+bloodmnist,F3,fltrust,190,190,0.0,complete
+bloodmnist,F3,fltrust@r20,190,190,0.0,complete
+bloodmnist,F3,krum,190,190,0.0,complete
+bloodmnist,F3,median,190,190,0.0,complete
+bloodmnist,F3,oracle_uniform,190,190,0.0,complete
+bloodmnist,F3,sr_bin,190,190,0.0,complete
+bloodmnist,F3,tri_all,190,190,0.0,complete
+bloodmnist,F3,tri_all@r20,190,190,0.0,complete
+bloodmnist,F3,trimmed_mean,190,190,0.0,complete
+bloodmnist,F4,adaaggrl,190,190,0.0,complete
+bloodmnist,F4,adabfl,190,190,0.0,complete
+bloodmnist,F4,fedstrategist,190,190,0.0,complete
+bloodmnist,F4,fltrust,190,190,0.0,complete
+bloodmnist,F4,gradf,190,190,0.0,complete
+bloodmnist,F4,random,190,190,0.0,complete
+bloodmnist,F4,tars,190,190,0.0,complete
+bloodmnist,F4,tri_all,190,190,0.0,complete
+mnist,F3,ceiling_fedavg10,30,30,0.0,"no-attack FedAvg ceiling: 3 alphas x 10 seeds, context only"
+mnist,F3,clustering,190,190,0.0,complete
+mnist,F3,cos_bin,190,190,0.0,complete
+mnist,F3,cos_bin@r20,190,190,0.0,complete
+mnist,F3,cosserver_only,190,190,0.0,complete
+mnist,F3,cosserver_only@r20,190,190,0.0,complete
+mnist,F3,fedavg,190,190,0.0,complete
+mnist,F3,flame,190,190,0.0,complete
+mnist,F3,fltrust,190,190,0.0,complete
+mnist,F3,fltrust@r20,190,190,0.0,complete
+mnist,F3,krum,190,190,0.0,complete
+mnist,F3,median,190,190,0.0,complete
+mnist,F3,oracle_uniform,190,190,0.0,complete
+mnist,F3,sr_bin,190,190,0.0,complete
+mnist,F3,tri_all,190,190,0.0,complete
+mnist,F3,tri_all@r20,190,190,0.0,complete
+mnist,F3,trimmed_mean,190,190,0.0,complete
+mnist,F4,adaaggrl,190,190,0.0,complete
+mnist,F4,adabfl,190,190,0.0,complete
+mnist,F4,fedstrategist,190,190,0.0,complete
+mnist,F4,fltrust,190,190,0.0,complete
+mnist,F4,gradf,190,190,0.0,complete
+mnist,F4,random,190,190,0.0,complete
+mnist,F4,tars,190,190,0.0,complete
+mnist,F4,tri_all,190,190,0.0,complete
+bloodmnist,F3,adaaggrl,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F3,adabfl,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F3,fedstrategist,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F3,gradf,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F3,random,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F3,tars,0,0,,not part of the F3 preregistered grid (run only in F4)
+bloodmnist,F4,clustering,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,cos_bin,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,cos_bin@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,cosserver_only,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,cosserver_only@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,fedavg,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,flame,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,fltrust@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,krum,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,median,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,oracle_uniform,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,sr_bin,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,tri_all@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+bloodmnist,F4,trimmed_mean,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F3,adaaggrl,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F3,adabfl,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F3,fedstrategist,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F3,gradf,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F3,random,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F3,tars,0,0,,not part of the F3 preregistered grid (run only in F4)
+mnist,F4,clustering,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,cos_bin,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,cos_bin@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,cosserver_only,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,cosserver_only@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,fedavg,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,flame,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,fltrust@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,krum,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,median,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,oracle_uniform,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,sr_bin,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,tri_all@r20,0,0,,not part of the F4 preregistered grid (run only in F3)
+mnist,F4,trimmed_mean,0,0,,not part of the F4 preregistered grid (run only in F3)
